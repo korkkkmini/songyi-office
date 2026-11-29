@@ -29,6 +29,7 @@ SPORT = {
     "9A11-BD65-D761-D4B0": "축구", "EA09-BD46-3709-DC50": "축구", "EA11-DF3C-7719-D990": "농구",
     "E209-DE5C-D641-D210": "농구", "CA02-0B99-5659-DA20": "농구", "E202-0C7A-7649-D7A0": "혼합",
     "F212-81D4-7769-D440": "농구", "EA1A-8DD3-9701-D330": "농구",
+    "CA12-EEB1-D769-DE60": "농구", "CA1A-EEB1-D769-D0C0": "축구",
 }
 by_sport = collections.defaultdict(lambda: {"n": 0, "w": 0, "l": 0, "stake": 0.0, "ret": 0.0})
 for r in settled:
@@ -69,6 +70,8 @@ LABEL = {
     "E202-0C7A-7649-D7A0": ("140회차", "4폴더 · 농구+축구 혼합", "@23.0"),
     "F212-81D4-7769-D440": ("141회차", "6211 NBA 언더 228.5", "@1.76"),
     "EA1A-8DD3-9701-D330": ("141회차", "6227 NBA 언더 218.5", "@1.76"),
+    "CA12-EEB1-D769-DE60": ("141회차", "6619 WKBL BNK 핸디 -1.5", "@1.68"),
+    "CA1A-EEB1-D769-D0C0": ("141회차", "6630 K리그1 인천-강원 오버 2.5", "@2.18"),
 }
 history = []
 for r in settled:
@@ -115,6 +118,9 @@ for p in reversed(equity):
 week = [r for r in settled if r["purchase_date"] >= "2026-11-23"]
 week_profit = sum(float(r["actual_payout"] or 0) - float(r["bet_amount"]) for r in week)
 
+# 예치금: 11/29 오후 8,000원 구매 후 90원 → 6619 적중 환급 6,720원 반영(추정)
+BALANCE = 6810
+
 GOAL_TARGET = 1000000
 GOAL_CURRENT = 0  # 12월 본선 시작 전
 df_ = by_folder["다폴"]; sp_ = by_folder["단폴"]; bk = by_sport["농구"]
@@ -128,7 +134,9 @@ for r in pending:
                  else "K리그1 인천-강원 · U/O 2.5 오버"),
         "odds": f'@{float(r["expected_odds"]):.2f}',
         "stake": float(r["bet_amount"]), "expect": float(r["expected_payout"] or 0),
-        "note": "16:00 경기" if r["picks_summary"].startswith("6619") else "16:30 경기",
+        "note": "16:00 경기" if r["picks_summary"].startswith("6619") else "1:4 종료 · 공식 집계 중",
+        "settled_note": ("BNK 84:72 승 → 적중(+6,720원)" if r["picks_summary"].startswith("6619")
+                         else "인천 1:4 강원 · 오버 산술 적중 · 배트맨 공식 확정 대기"),
     })
 
 radar_state = json.load(open(os.path.join(
@@ -148,7 +156,7 @@ data = {
         "round": "141회차",
         "level": "Lv.3 송이",
         "parts": 4,
-        "balance": 90,
+        "balance": BALANCE,
     },
     "command": {
         "title": "지휘실",
@@ -211,7 +219,7 @@ data = {
         "kpis": [
             {"label": "정산", "value": f"{len(settled)}건", "sub": f"{wins}승 {len(settled)-wins}패"},
             {"label": "적중률", "value": f"{wins/len(settled)*100:.1f}%", "sub": f"투입 {tot_stake:,.0f}원"},
-            {"label": "잔여 예치금", "value": "90원", "sub": "11/30 충전 예정"},
+            {"label": "잔여 예치금", "value": f"{BALANCE:,}원", "sub": "6619 환급 반영 추정 · 11/30 충전"},
         ],
         "history": list(reversed(history)),
         "waiting": waiting,
