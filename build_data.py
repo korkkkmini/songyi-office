@@ -10,8 +10,8 @@ KST = datetime.timezone(datetime.timedelta(hours=9))
 
 rows = list(csv.DictReader(open(os.path.join(DATA, "pickle_purchase_ledger.csv"), encoding="utf-8-sig")))
 
-# 송이 단독 = "호상 님 직접 구매" 행 제외
-mine = [r for r in rows if "호상 님 직접 구매" not in (r.get("notes") or "")]
+# 송이 단독 = 대표님 직접 구매 행 제외
+mine = [r for r in rows if "직접 구매" not in (r.get("notes") or "")]
 settled = [r for r in mine if r["status"] in ("적중", "미적중")]
 pending = [r for r in mine if r["status"] == "대기중"]
 
