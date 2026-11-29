@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""송이 오피스 웹앱 data.json 생성기 — 실제 장부/레이더/스케줄에서 집계."""
+import csv, json, collections, datetime, os
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.normpath(os.path.join(BASE, ".."))
+WS = os.path.normpath(os.path.join(BASE, "../../.."))
+
+KST = datetime.timezone(datetime.timedelta(hours=9))
+
+rows = list(csv.DictReader(open(os.path.join(DATA, "pickle_purchase_ledger.csv"), encoding="utf-8-sig")))
+
+# 송이 단독 = "호상 님 직접 구매" 행 제외
+mine = [r for r in rows if "호상 님 직접 구매" not in (r.get("notes") or "")]
+settled = [r for r in mine if r["status"] in ("적중", "미적중")]
+pending = [r for r in mine if r["status"] == "대기중"]
+
+def won(v):
+    v = int(round(float(v)))
+    return f"{v:+,}원" if v else "0원"
+
+def plain(v):
+    return f"{int(round(float(v))):,}원"
+
+by_folder = collections.defaultdict(lambda: {"n": 0, "w": 0, "l": 0, "stake": 0.0, "ret": 0.0})
+SPORT = {
+    "EA08-B9A0-D621-DAE0": "축구", "8A08-BEA2-7739-D1D0": "축구", "8A08-E661-7739-D430": "농구",
+    "BA18-E321-D719-D300": "축구", "8208-E3A2-3671-DF50": "축구", "9209-8258-F601-D600": "농구",
+    "9A11-BD65-D761-D4B0": "축구", "EA09-BD46-3709-DC50": "축구", "EA11-DF3C-7719-D990": "농구",
+    "E209-DE5C-D641-D210": "농구", "CA02-0B99-5659-DA20": "농구", "E202-0C7A-7649-D7A0": "혼합",
+    "F212-81D4-7769-D440": "농구", "EA1A-8DD3-9701-D330": "농구",
+}
+by_sport = collections.defaultdict(lambda: {"n": 0, "w": 0, "l": 0, "stake": 0.0, "ret": 0.0})
+for r in settled:
+    stake = float(r["bet_amount"]); ret = float(r["actual_payout"] or 0)
+    folder = "단폴" if int(r["folders"]) == 1 else "다폴"
+    b = by_folder[folder]
+    b["n"] += 1; b["stake"] += stake; b["ret"] += ret
+    b["w" if r["status"] == "적중" else "l"] += 1
+    if folder == "단폴":
+        s = by_sport[SPORT[r["ticket_no"]]]
+        s["n"] += 1; s["stake"] += stake; s["ret"] += ret
+        s["w" if r["status"] == "적중" else "l"] += 1
+
+tot_stake = sum(float(r["bet_amount"]) for r in settled)
+tot_ret = sum(float(r["actual_payout"] or 0) for r in settled)
+profit = tot_ret - tot_stake
+wins = sum(1 for r in settled if r["status"] == "적중")
+
+def block(b):
+    stake, ret = b["stake"], b["ret"]
+    pl = ret - stake
+    return {"n": b["n"], "w": b["w"], "l": b["l"], "stake": stake, "ret": ret,
+            "profit": pl, "roi": (pl / stake * 100) if stake else 0}
+
+# 화면용 정산 이력 (최근 순)
+LABEL = {
+    "EA08-B9A0-D621-DAE0": ("138회차", "4폴더 · 축구 2경기 적중", "-"),
+    "8A08-BEA2-7739-D1D0": ("138회차", "4폴더 · 축구 2경기 적중", "-"),
+    "8A08-E661-7739-D430": ("139회차", "5319 WKBL 언더 139.5", "@1.74"),
+    "BA18-E321-D719-D300": ("139회차", "5351 브렌트퍼드 H-1.0 패", "@1.54"),
+    "8208-E3A2-3671-DF50": ("139회차", "5356 레반테 H-1.0 패", "@1.61"),
+    "9209-8258-F601-D600": ("140회차", "5567 NBA 언더 214.5", "@1.75"),
+    "9A11-BD65-D761-D4B0": ("140회차", "5771 브뤼허 H+1.0", "@2.20"),
+    "EA09-BD46-3709-DC50": ("140회차", "5779 릴 H+1.0", "@2.25"),
+    "EA11-DF3C-7719-D990": ("140회차", "5809 NBA 언더 224.5", "@1.72"),
+    "E209-DE5C-D641-D210": ("140회차", "5805+5809 NBA 2폴더", "@3.01"),
+    "CA02-0B99-5659-DA20": ("140회차", "5863 카타르-한국 농구 승", "@2.20"),
+    "E202-0C7A-7649-D7A0": ("140회차", "4폴더 · 농구+축구 혼합", "@23.0"),
+    "F212-81D4-7769-D440": ("141회차", "6211 NBA 언더 228.5", "@1.76"),
+    "EA1A-8DD3-9701-D330": ("141회차", "6227 NBA 언더 218.5", "@1.76"),
+}
+history = []
+for r in settled:
+    rnd, desc, odds = LABEL[r["ticket_no"]]
+    stake = float(r["bet_amount"]); ret = float(r["actual_payout"] or 0)
+    history.append({
+        "round": rnd, "sport": SPORT[r["ticket_no"]], "desc": desc, "odds": odds,
+        "stake": stake, "win": r["status"] == "적중",
+        "result": "적중" if r["status"] == "적중" else "미적중",
+        "profit": ret - stake,
+    })
+
+waiting = []
+for r in pending:
+    waiting.append({
+        "round": "141회차", "no": r["picks_summary"].split()[0],
+        "desc": ("6619 WKBL BNK 썸-삼성생명 핸디 H-1.5 승" if r["picks_summary"].startswith("6619")
+                 else "6630 K리그1 인천-강원 U/O 2.5 오버"),
+        "odds": f'@{float(r["expected_odds"]):.2f}',
+        "stake": float(r["bet_amount"]), "expect": float(r["expected_payout"] or 0),
+        "note": "16:00 경기" if r["picks_summary"].startswith("6619") else "16:30 경기",
+    })
+
+radar_state = json.load(open(os.path.join(
+    WS, "scheduled-actions/⚡-실시간-시차-갭-부상-레이더/state/radar.json"), encoding="utf-8"))
+live_markets = sum(1 for v in radar_state["last_odds"].values() if v)
+checked_at = radar_state["checked_at"]
+inj_teams = sum(1 for v in radar_state["last_inj"].values() if v)
+
+db_total = 130731
+now = datetime.datetime.now(KST).replace(microsecond=0)
+
+data = {
+    "meta": {
+        "generated_at": now.isoformat(),
+        "generated_label": now.strftime("%m월 %d일 %H:%M"),
+        "office": "송이 프로토 본부",
+        "round": "141회차",
+        "level": "Lv.3 송이",
+        "parts": 4,
+        "balance": 90,
+    },
+    "command": {
+        "title": "지휘실",
+        "subtitle": "오늘의 운용 총괄",
+        "kpis": [
+            {"label": "정산 완료", "value": f"{len(settled)}건", "sub": f"{wins}승 {len(settled)-wins}패"},
+            {"label": "순손익", "value": won(profit), "sub": f"ROI {profit/tot_stake*100:+.2f}%"},
+            {"label": "대기중", "value": f"{len(pending)}건", "sub": plain(sum(float(r['bet_amount']) for r in pending))},
+        ],
+        "folder": [dict(name=k, **block(v)) for k, v in by_folder.items()],
+        "sport": [dict(name=k, **block(v)) for k, v in by_sport.items()],
+        "stake": tot_stake, "ret": tot_ret, "profit": profit,
+        "next": "11/30 10만 원 충전 → 12월 순수익 100만 원 목표",
+    },
+    "radar": {
+        "title": "레이더실",
+        "subtitle": "15분 무인 시차 갭·부상 감시",
+        "kpis": [
+            {"label": "감시 마켓", "value": f"{live_markets}개", "sub": f"발매 {len(radar_state['last_odds'])}마켓"},
+            {"label": "포착 신호", "value": "4건", "sub": "갭 2 · EV 2"},
+            {"label": "최근 체크", "value": checked_at[11:16], "sub": "KST"},
+        ],
+        "checked_at": checked_at,
+        "inj_teams": inj_teams,
+        "alerts": [
+            {"tag": "갭", "no": "6813", "game": "클리블랜드 vs 마이애미", "market": "핸디 -1.5",
+             "line": "배트맨 -1.5 vs DK +1.5", "gap": "3.0점 역전", "ev": "패 1.024",
+             "why": "Evan Mobley · Nae'Qwan Tomlin 결장", "hot": True},
+            {"tag": "EV", "no": "6812", "game": "클리블랜드 vs 마이애미", "market": "일반 승패",
+             "line": "마이애미 승 1.85", "gap": "—", "ev": "패 0.949", "why": "같은 경기 결장 영향", "hot": True},
+            {"tag": "EV", "no": "6820", "game": "뉴욕 vs 애틀랜타", "market": "일반 승패",
+             "line": "애틀랜타 승 2.92", "gap": "—", "ev": "패 0.948", "why": "양 팀 주전 다수 결장", "hot": False},
+            {"tag": "갭", "no": "6829", "game": "포틀랜드 vs 뉴올리언스", "market": "핸디 -8.5",
+             "line": "배트맨 -8.5 vs DK -10.5", "gap": "2.0점", "ev": "승 0.937", "why": "양 팀 결장 5명", "hot": False},
+        ],
+        "note": "예치금 90원으로 오늘 신호는 기록만 — 11/30 충전 후 집행 재개",
+    },
+    "analysis": {
+        "title": "데이터 분석실",
+        "subtitle": "2024~2026 국내배당 13만 건",
+        "kpis": [
+            {"label": "누적 경기", "value": f"{db_total:,}", "sub": "2024~2026"},
+            {"label": "오늘 스캔", "value": "36경기", "sub": "141회차 전수"},
+            {"label": "브리핑 마켓", "value": "216", "sub": "NBA 40마켓 대조"},
+        ],
+        "sports": [
+            {"name": "축구", "n": 62275}, {"name": "야구", "n": 45489},
+            {"name": "농구", "n": 17935}, {"name": "배구", "n": 5032},
+        ],
+        "work": [
+            "141회차 공식 결과 36경기 전수 대조 · 마감분 복기",
+            "DB 조건부 셀렉션 스캔(리그·마켓·배당구간)",
+            "CLV·수익원 분석: 농구 단폴 +42.68% vs 축구 단폴 -7.50%",
+            "해외(DK) 배당 대조 — 실질 EV 1점 가치 환산 모델",
+        ],
+    },
+    "settlement": {
+        "title": "정산실",
+        "subtitle": "송이 단독 장부 · 오늘 정산",
+        "kpis": [
+            {"label": "정산", "value": f"{len(settled)}건", "sub": f"{wins}승 {len(settled)-wins}패"},
+            {"label": "적중률", "value": f"{wins/len(settled)*100:.1f}%", "sub": f"투입 {tot_stake:,.0f}원"},
+            {"label": "잔여 예치금", "value": "90원", "sub": "11/30 충전 예정"},
+        ],
+        "history": list(reversed(history)),
+        "waiting": waiting,
+        "totals": {"stake": tot_stake, "ret": tot_ret, "profit": profit,
+                   "roi": profit / tot_stake * 100},
+    },
+    "lounge": {
+        "title": "라운지",
+        "subtitle": "운용 원칙 · 다음 마일스톤",
+        "kpis": [
+            {"label": "레벨", "value": "Lv.3", "sub": "송이"},
+            {"label": "가동 파트", "value": "4개", "sub": "레이더·분석·정산·지휘"},
+            {"label": "다음 충전", "value": "10만원", "sub": "11/30 예정"},
+        ],
+        "rules": [
+            "배당 조회는 비로그인, 구매 때만 로그인 후 즉시 로그아웃",
+            "실전 기준: 실질 EV 0.95 이상 또는 2.0점 이상 갭 + 정보 우위",
+            "단폴 중심 · 다폴은 검증된 조합만 소액",
+            "모든 판단은 2024~2026 누적 배당 DB의 조건부 적중률·ROI로 검증",
+            "12월 목표: 초기 자본 최대 20만원, 원금 제외 순수익 100만원",
+        ],
+        "milestones": [
+            {"when": "11/30", "what": "10만원 충전 (최대 20만원 초기 자본)"},
+            {"when": "12월", "what": "원금 제외 순수익 100만원 · 매일 13:00 누적 리포트"},
+        ],
+    },
+    "schedule": [
+        {"icon": "⚡", "name": "실시간 시차 갭·부상 레이더", "cycle": "15분마다",
+         "next": "2026-11-29T08:18:13+00:00", "mode": "interval15", "note": "NBA 해외 오즈·부상 대조"},
+        {"icon": "🧾", "name": "141회차 오후 정산 확인", "cycle": "오늘 18:45",
+         "next": "2026-11-29T09:45:00+00:00", "mode": "daily", "note": "WKBL · K리그 단폴 2건"},
+        {"icon": "📋", "name": "12월 운용 기획안 보고", "cycle": "오늘 20:00",
+         "next": "2026-11-29T11:00:00+00:00", "mode": "daily", "note": "19:50 사전 준비"},
+        {"icon": "📥", "name": "회차 데이터 자동 누적", "cycle": "22:30 · 23:30 · 08:15",
+         "next": "2026-11-29T13:33:00+00:00", "mode": "daily", "note": "초기배당 스냅샷"},
+        {"icon": "📊", "name": "누적 성적 리포트", "cycle": "매일 13:00",
+         "next": "2026-11-30T04:00:00+00:00", "mode": "daily", "note": "승률·비용·ROI 정리"},
+    ],
+}
+
+out = os.path.join(BASE, "data.json")
+json.dump(data, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+print(json.dumps({"settled": len(settled), "wins": wins, "stake": tot_stake, "ret": tot_ret,
+                  "profit": profit, "roi": round(profit/tot_stake*100, 2),
+                  "folder": {k: block(v) for k, v in by_folder.items()},
+                  "sport": {k: block(v) for k, v in by_sport.items()},
+                  "live_markets": live_markets, "inj_teams": inj_teams}, ensure_ascii=False, indent=1))
+print("wrote", out, os.path.getsize(out), "bytes")
