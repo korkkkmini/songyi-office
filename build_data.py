@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """송이 오피스 웹앱 data.json 생성기 — 실제 장부/레이더/스케줄에서 집계."""
-import csv, json, collections, datetime, os
+import csv, json, collections, datetime, os, re
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.normpath(os.path.join(BASE, ".."))
@@ -85,8 +85,8 @@ waiting = []
 for r in pending:
     waiting.append({
         "round": "141회차", "no": r["picks_summary"].split()[0],
-        "desc": ("6619 WKBL BNK 썸-삼성생명 핸디 H-1.5 승" if r["picks_summary"].startswith("6619")
-                 else "6630 K리그1 인천-강원 U/O 2.5 오버"),
+        "desc": ("WKBL BNK 썸-삼성생명 · 핸디 H-1.5 승" if r["picks_summary"].startswith("6619")
+                 else "K리그1 인천-강원 · U/O 2.5 오버"),
         "odds": f'@{float(r["expected_odds"]):.2f}',
         "stake": float(r["bet_amount"]), "expect": float(r["expected_payout"] or 0),
         "note": "16:00 경기" if r["picks_summary"].startswith("6619") else "16:30 경기",
@@ -207,7 +207,7 @@ data = {
         {"icon": "📋", "name": "12월 운용 기획안 보고", "cycle": "오늘 20:00",
          "next": "2026-11-29T11:00:00+00:00", "mode": "daily", "note": "19:50 사전 준비"},
         {"icon": "📥", "name": "회차 데이터 자동 누적", "cycle": "22:30 · 23:30 · 08:15",
-         "next": "2026-11-29T13:33:00+00:00", "mode": "daily", "note": "초기배당 스냅샷"},
+         "next": "2026-11-29T13:30:00+00:00", "mode": "daily", "note": "초기배당 스냅샷"},
         {"icon": "📊", "name": "누적 성적 리포트", "cycle": "매일 13:00",
          "next": "2026-11-30T04:00:00+00:00", "mode": "daily", "note": "승률·비용·ROI 정리"},
     ],
@@ -221,3 +221,15 @@ print(json.dumps({"settled": len(settled), "wins": wins, "stake": tot_stake, "re
                   "sport": {k: block(v) for k, v in by_sport.items()},
                   "live_markets": live_markets, "inj_teams": inj_teams}, ensure_ascii=False, indent=1))
 print("wrote", out, os.path.getsize(out), "bytes")
+
+# index.html의 오프라인 폴백 블록도 같은 데이터로 갱신
+html_path = os.path.join(BASE, "index.html")
+html = open(html_path, encoding="utf-8").read()
+payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+new_html, n = re.subn(r"/\*FALLBACK_START\*/.*?/\*FALLBACK_END\*/",
+                      "/*FALLBACK_START*/" + payload + "/*FALLBACK_END*/", html, flags=re.S)
+if n == 1:
+    open(html_path, "w", encoding="utf-8").write(new_html)
+    print("index.html fallback refreshed")
+else:
+    print("WARN: fallback block not found (replacements=%d)" % n)
