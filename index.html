@@ -97,9 +97,13 @@
   .kpi .v{font-size:17px;font-weight:800;letter-spacing:-.03em;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
   .kpi .s{font-size:9.5px;color:#9aa0a8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media(max-width:380px){.kpi .v{font-size:15px}}
+  @media(max-width:560px){
+    .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding-bottom:10px}
+    .tab{padding:8px 4px;font-size:11.5px;text-align:center;letter-spacing:-.02em}
+  }
   @media(max-width:430px){
-    .tab{padding:7px 11px;font-size:12px}
     .tabs{gap:5px}
+    .goal-num b{font-size:24px}
     .banner{padding:14px}
   }
   .sub{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 6px;font-size:11.5px;font-weight:800;color:#5c626b;letter-spacing:-.01em}
@@ -154,6 +158,35 @@
   .srow .nx{text-align:right;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
   .srow .cd{font-size:9.5px;color:#b8566f;font-weight:800;text-align:right;margin-top:2px}
 
+  /* lounge · 휴게실 */
+  .goalcard{border:1px solid #f4e7eb;background:linear-gradient(150deg,#fff 0%,#fdf7f9 100%);border-radius:16px;padding:13px 13px 11px}
+  .goal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .goal-ttl{font-size:11.5px;font-weight:800;color:#b8566f;letter-spacing:-.01em}
+  .dday{font-size:9.5px;font-weight:800;color:#fff;background:#e5678c;border-radius:999px;padding:3px 8px;white-space:nowrap}
+  .goal-num{display:flex;align-items:baseline;gap:8px;margin:8px 0 9px;flex-wrap:wrap}
+  .goal-num b{font-size:27px;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+  .goal-num span{font-size:10.5px;color:#9aa0a8;font-weight:700;font-variant-numeric:tabular-nums}
+  .goal-num span i{font-style:normal;color:#d3d6dc}
+  .goalbar{position:relative;height:9px;overflow:visible;background:#f4edf0}
+  .goalbar .tick{position:absolute;top:-2px;bottom:-2px;width:1px;background:#e8dfe3}
+  .goalbar::after{content:"";position:absolute;left:0;top:50%;width:9px;height:9px;border-radius:50%;background:#e5678c;transform:translate(-1px,-50%);box-shadow:0 0 0 3px #fdf0f3}
+  .scale{display:flex;justify-content:space-between;margin-top:6px;font-size:8.5px;color:#b3b8bf;font-weight:700;font-variant-numeric:tabular-nums}
+  .goal-foot{margin-top:8px;font-size:10px;color:#8a8f97;line-height:1.5}
+  .goal-foot b{color:#5c626b}
+  .chartbox{margin-top:6px;border:1px solid #f0f1f5;border-radius:14px;background:#fcfcfd;padding:8px 6px 5px}
+  .chart{display:block;width:100%;height:auto;touch-action:manipulation}
+  .chart .eqpt{cursor:pointer}
+  .chart .eqpt.is-hit circle:last-of-type{stroke-width:3}
+  .chartread{margin:5px 4px 0;font-size:10px;color:#8a8f97;min-height:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+  .chartread b{color:#42474e}
+  .chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+  .chips span{font-size:10px;color:#6b717a;background:#f6f7fa;border:1px solid #eef0f3;border-radius:8px;padding:3px 7px;font-variant-numeric:tabular-nums}
+  .chips span b{font-weight:800}
+  .msgcard{margin-top:13px;border:1px solid #ececf1;border-radius:16px;padding:12px 13px;background:linear-gradient(160deg,#fbfcfd,#f8f4f6)}
+  .msgcard .mh{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#5c626b}
+  .msgcard p{margin:7px 0 0;font-size:11.5px;line-height:1.6;color:#42474e}
+  .msgcard .sign{margin-top:7px;font-size:10px;color:#b3b8bf;text-align:right;font-weight:700}
+
   .ghost{border:1px solid #e3e5ea;background:#fff;color:#5c626b;font:inherit;font-size:10.5px;font-weight:800;border-radius:999px;padding:4px 9px;cursor:pointer;white-space:nowrap}
   .ghost:hover{border-color:#d8dbe2;color:#1b1d22}
   .ghost:focus-visible{outline:2px solid #e5678c;outline-offset:2px}
@@ -186,6 +219,7 @@
     <button class="tab" role="tab" data-tab="analysis" aria-selected="false">분석실</button>
     <button class="tab" role="tab" data-tab="settle" aria-selected="false">정산실</button>
     <button class="tab" role="tab" data-tab="schedule" aria-selected="false">일정</button>
+    <button class="tab" role="tab" data-tab="lounge" aria-selected="false">휴게실</button>
   </nav>
 </header>
 
@@ -214,7 +248,7 @@
         <button class="pin is-on" data-room="command" style="--x:53%;--y:39%" aria-label="지휘실 보기"><span class="pd"></span>지휘실</button>
         <button class="pin" data-room="analysis" style="--x:27%;--y:58%" aria-label="데이터 분석실 보기"><span class="pd"></span>데이터 분석실</button>
         <button class="pin" data-room="settlement" style="--x:46%;--y:72%" aria-label="정산실 보기"><span class="pd"></span>정산실</button>
-        <button class="pin" data-room="lounge" style="--x:79%;--y:71%" aria-label="라운지 보기"><span class="pd"></span>라운지</button>
+        <button class="pin" data-room="lounge" style="--x:79%;--y:71%" aria-label="휴게실 보기"><span class="pd"></span>휴게실</button>
       </div>
       <div class="maphint">
         <span>핀을 누르면 <b>아래 카드가 그 공간으로</b> 바뀌어요</span>
@@ -231,7 +265,7 @@
   </footer>
 </main>
 
-<script id="fallbackData" type="application/json">/*FALLBACK_START*/{"meta":{"generated_at":"2026-11-29T17:23:39+09:00","generated_label":"11월 29일 17:23","office":"송이 프로토 본부","round":"141회차","level":"Lv.3 송이","parts":4,"balance":90},"command":{"title":"지휘실","subtitle":"오늘의 운용 총괄","kpis":[{"label":"정산 완료","value":"14건","sub":"7승 7패"},{"label":"순손익","value":"-1,810원","sub":"ROI -3.77%"},{"label":"대기중","value":"2건","sub":"8,000원"}],"folder":[{"name":"다폴","n":4,"w":0,"l":4,"stake":10000.0,"ret":0.0,"profit":-10000.0,"roi":-100.0},{"name":"단폴","n":10,"w":7,"l":3,"stake":38000.0,"ret":46190.0,"profit":8190.0,"roi":21.552631578947366}],"sport":[{"name":"농구","n":6,"w":5,"l":1,"stake":22000.0,"ret":31390.0,"profit":9390.0,"roi":42.68181818181818},{"name":"축구","n":4,"w":2,"l":2,"stake":16000.0,"ret":14800.0,"profit":-1200.0,"roi":-7.5}],"stake":48000.0,"ret":46190.0,"profit":-1810.0,"next":"11/30 10만 원 충전 → 12월 순수익 100만 원 목표"},"radar":{"title":"레이더실","subtitle":"15분 무인 시차 갭·부상 감시","kpis":[{"label":"감시 마켓","value":"211개","sub":"발매 216마켓"},{"label":"포착 신호","value":"4건","sub":"갭 2 · EV 2"},{"label":"최근 체크","value":"17:18","sub":"KST"}],"checked_at":"2026-11-29T17:18:20.818783+09:00","inj_teams":25,"alerts":[{"tag":"갭","no":"6813","game":"클리블랜드 vs 마이애미","market":"핸디 -1.5","line":"배트맨 -1.5 vs DK +1.5","gap":"3.0점 역전","ev":"패 1.024","why":"Evan Mobley · Nae'Qwan Tomlin 결장","hot":true},{"tag":"EV","no":"6812","game":"클리블랜드 vs 마이애미","market":"일반 승패","line":"마이애미 승 1.85","gap":"—","ev":"패 0.949","why":"같은 경기 결장 영향","hot":true},{"tag":"EV","no":"6820","game":"뉴욕 vs 애틀랜타","market":"일반 승패","line":"애틀랜타 승 2.92","gap":"—","ev":"패 0.948","why":"양 팀 주전 다수 결장","hot":false},{"tag":"갭","no":"6829","game":"포틀랜드 vs 뉴올리언스","market":"핸디 -8.5","line":"배트맨 -8.5 vs DK -10.5","gap":"2.0점","ev":"승 0.937","why":"양 팀 결장 5명","hot":false}],"note":"예치금 90원으로 오늘 신호는 기록만 — 11/30 충전 후 집행 재개"},"analysis":{"title":"데이터 분석실","subtitle":"2024~2026 국내배당 13만 건","kpis":[{"label":"누적 경기","value":"130,731","sub":"2024~2026"},{"label":"오늘 스캔","value":"36경기","sub":"141회차 전수"},{"label":"브리핑 마켓","value":"216","sub":"NBA 40마켓 대조"}],"sports":[{"name":"축구","n":62275},{"name":"야구","n":45489},{"name":"농구","n":17935},{"name":"배구","n":5032}],"work":["141회차 공식 결과 36경기 전수 대조 · 마감분 복기","DB 조건부 셀렉션 스캔(리그·마켓·배당구간)","CLV·수익원 분석: 농구 단폴 +42.68% vs 축구 단폴 -7.50%","해외(DK) 배당 대조 — 실질 EV 1점 가치 환산 모델"]},"settlement":{"title":"정산실","subtitle":"송이 단독 장부 · 오늘 정산","kpis":[{"label":"정산","value":"14건","sub":"7승 7패"},{"label":"적중률","value":"50.0%","sub":"투입 48,000원"},{"label":"잔여 예치금","value":"90원","sub":"11/30 충전 예정"}],"history":[{"round":"141회차","sport":"농구","desc":"6227 NBA 언더 218.5","odds":"@1.76","stake":3000.0,"win":true,"result":"적중","profit":2280.0},{"round":"141회차","sport":"농구","desc":"6211 NBA 언더 228.5","odds":"@1.76","stake":3000.0,"win":true,"result":"적중","profit":2280.0},{"round":"140회차","sport":"혼합","desc":"4폴더 · 농구+축구 혼합","odds":"@23.0","stake":2000.0,"win":false,"result":"미적중","profit":-2000.0},{"round":"140회차","sport":"농구","desc":"5863 카타르-한국 농구 승","odds":"@2.20","stake":4000.0,"win":false,"result":"미적중","profit":-4000.0},{"round":"140회차","sport":"농구","desc":"5805+5809 NBA 2폴더","odds":"@3.01","stake":3000.0,"win":false,"result":"미적중","profit":-3000.0},{"round":"140회차","sport":"농구","desc":"5809 NBA 언더 224.5","odds":"@1.72","stake":4000.0,"win":true,"result":"적중","profit":2880.0},{"round":"140회차","sport":"축구","desc":"5779 릴 H+1.0","odds":"@2.25","stake":3000.0,"win":true,"result":"적중","profit":3750.0},{"round":"140회차","sport":"축구","desc":"5771 브뤼허 H+1.0","odds":"@2.20","stake":3000.0,"win":false,"result":"미적중","profit":-3000.0},{"round":"140회차","sport":"농구","desc":"5567 NBA 언더 214.5","odds":"@1.75","stake":3000.0,"win":true,"result":"적중","profit":2250.0},{"round":"139회차","sport":"축구","desc":"5356 레반테 H-1.0 패","odds":"@1.61","stake":5000.0,"win":true,"result":"적중","profit":3050.0},{"round":"139회차","sport":"축구","desc":"5351 브렌트퍼드 H-1.0 패","odds":"@1.54","stake":5000.0,"win":false,"result":"미적중","profit":-5000.0},{"round":"139회차","sport":"농구","desc":"5319 WKBL 언더 139.5","odds":"@1.74","stake":5000.0,"win":true,"result":"적중","profit":3700.0},{"round":"138회차","sport":"축구","desc":"4폴더 · 축구 2경기 적중","odds":"-","stake":3000.0,"win":false,"result":"미적중","profit":-3000.0},{"round":"138회차","sport":"축구","desc":"4폴더 · 축구 2경기 적중","odds":"-","stake":2000.0,"win":false,"result":"미적중","profit":-2000.0}],"waiting":[{"round":"141회차","no":"6619","desc":"WKBL BNK 썸-삼성생명 · 핸디 H-1.5 승","odds":"@1.68","stake":4000.0,"expect":6720.0,"note":"16:00 경기"},{"round":"141회차","no":"6630","desc":"K리그1 인천-강원 · U/O 2.5 오버","odds":"@2.18","stake":4000.0,"expect":8720.0,"note":"16:30 경기"}],"totals":{"stake":48000.0,"ret":46190.0,"profit":-1810.0,"roi":-3.7708333333333335}},"lounge":{"title":"라운지","subtitle":"운용 원칙 · 다음 마일스톤","kpis":[{"label":"레벨","value":"Lv.3","sub":"송이"},{"label":"가동 파트","value":"4개","sub":"레이더·분석·정산·지휘"},{"label":"다음 충전","value":"10만원","sub":"11/30 예정"}],"rules":["배당 조회는 비로그인, 구매 때만 로그인 후 즉시 로그아웃","실전 기준: 실질 EV 0.95 이상 또는 2.0점 이상 갭 + 정보 우위","단폴 중심 · 다폴은 검증된 조합만 소액","모든 판단은 2024~2026 누적 배당 DB의 조건부 적중률·ROI로 검증","12월 목표: 초기 자본 최대 20만원, 원금 제외 순수익 100만원"],"milestones":[{"when":"11/30","what":"10만원 충전 (최대 20만원 초기 자본)"},{"when":"12월","what":"원금 제외 순수익 100만원 · 매일 13:00 누적 리포트"}]},"schedule":[{"icon":"⚡","name":"실시간 시차 갭·부상 레이더","cycle":"15분마다","next":"2026-11-29T08:18:13+00:00","mode":"interval15","note":"NBA 해외 오즈·부상 대조"},{"icon":"🧾","name":"141회차 오후 정산 확인","cycle":"오늘 18:45","next":"2026-11-29T09:45:00+00:00","mode":"daily","note":"WKBL · K리그 단폴 2건"},{"icon":"📋","name":"12월 운용 기획안 보고","cycle":"오늘 20:00","next":"2026-11-29T11:00:00+00:00","mode":"daily","note":"19:50 사전 준비"},{"icon":"📥","name":"회차 데이터 자동 누적","cycle":"22:30 · 23:30 · 08:15","next":"2026-11-29T13:30:00+00:00","mode":"daily","note":"초기배당 스냅샷"},{"icon":"📊","name":"누적 성적 리포트","cycle":"매일 13:00","next":"2026-11-30T04:00:00+00:00","mode":"daily","note":"승률·비용·ROI 정리"}]}/*FALLBACK_END*/</script>
+<script id="fallbackData" type="application/json">/*FALLBACK_START*/{"meta":{"generated_at":"2026-11-29T17:32:00+09:00","generated_label":"11월 29일 17:32","office":"송이 프로토 본부","round":"141회차","level":"Lv.3 송이","parts":4,"balance":90},"command":{"title":"지휘실","subtitle":"오늘의 운용 총괄","kpis":[{"label":"정산 완료","value":"14건","sub":"7승 7패"},{"label":"순손익","value":"-1,810원","sub":"ROI -3.77%"},{"label":"대기중","value":"2건","sub":"8,000원"}],"folder":[{"name":"다폴","n":4,"w":0,"l":4,"stake":10000.0,"ret":0.0,"profit":-10000.0,"roi":-100.0},{"name":"단폴","n":10,"w":7,"l":3,"stake":38000.0,"ret":46190.0,"profit":8190.0,"roi":21.552631578947366}],"sport":[{"name":"농구","n":6,"w":5,"l":1,"stake":22000.0,"ret":31390.0,"profit":9390.0,"roi":42.68181818181818},{"name":"축구","n":4,"w":2,"l":2,"stake":16000.0,"ret":14800.0,"profit":-1200.0,"roi":-7.5}],"stake":48000.0,"ret":46190.0,"profit":-1810.0,"next":"11/30 10만 원 충전 → 12월 순수익 100만 원 목표"},"radar":{"title":"레이더실","subtitle":"15분 무인 시차 갭·부상 감시","kpis":[{"label":"감시 마켓","value":"211개","sub":"발매 216마켓"},{"label":"포착 신호","value":"4건","sub":"갭 2 · EV 2"},{"label":"최근 체크","value":"17:18","sub":"KST"}],"checked_at":"2026-11-29T17:18:20.818783+09:00","inj_teams":25,"alerts":[{"tag":"갭","no":"6813","game":"클리블랜드 vs 마이애미","market":"핸디 -1.5","line":"배트맨 -1.5 vs DK +1.5","gap":"3.0점 역전","ev":"패 1.024","why":"Evan Mobley · Nae'Qwan Tomlin 결장","hot":true},{"tag":"EV","no":"6812","game":"클리블랜드 vs 마이애미","market":"일반 승패","line":"마이애미 승 1.85","gap":"—","ev":"패 0.949","why":"같은 경기 결장 영향","hot":true},{"tag":"EV","no":"6820","game":"뉴욕 vs 애틀랜타","market":"일반 승패","line":"애틀랜타 승 2.92","gap":"—","ev":"패 0.948","why":"양 팀 주전 다수 결장","hot":false},{"tag":"갭","no":"6829","game":"포틀랜드 vs 뉴올리언스","market":"핸디 -8.5","line":"배트맨 -8.5 vs DK -10.5","gap":"2.0점","ev":"승 0.937","why":"양 팀 결장 5명","hot":false}],"note":"예치금 90원으로 오늘 신호는 기록만 — 11/30 충전 후 집행 재개"},"analysis":{"title":"데이터 분석실","subtitle":"2024~2026 국내배당 13만 건","kpis":[{"label":"누적 경기","value":"130,731","sub":"2024~2026"},{"label":"오늘 스캔","value":"36경기","sub":"141회차 전수"},{"label":"브리핑 마켓","value":"216","sub":"NBA 40마켓 대조"}],"sports":[{"name":"축구","n":62275},{"name":"야구","n":45489},{"name":"농구","n":17935},{"name":"배구","n":5032}],"work":["141회차 공식 결과 36경기 전수 대조 · 마감분 복기","DB 조건부 셀렉션 스캔(리그·마켓·배당구간)","CLV·수익원 분석: 농구 단폴 +42.68% vs 축구 단폴 -7.50%","해외(DK) 배당 대조 — 실질 EV 1점 가치 환산 모델"]},"settlement":{"title":"정산실","subtitle":"송이 단독 장부 · 오늘 정산","kpis":[{"label":"정산","value":"14건","sub":"7승 7패"},{"label":"적중률","value":"50.0%","sub":"투입 48,000원"},{"label":"잔여 예치금","value":"90원","sub":"11/30 충전 예정"}],"history":[{"round":"141회차","sport":"농구","desc":"6227 NBA 언더 218.5","odds":"@1.76","stake":3000.0,"win":true,"result":"적중","profit":2280.0},{"round":"141회차","sport":"농구","desc":"6211 NBA 언더 228.5","odds":"@1.76","stake":3000.0,"win":true,"result":"적중","profit":2280.0},{"round":"140회차","sport":"혼합","desc":"4폴더 · 농구+축구 혼합","odds":"@23.0","stake":2000.0,"win":false,"result":"미적중","profit":-2000.0},{"round":"140회차","sport":"농구","desc":"5863 카타르-한국 농구 승","odds":"@2.20","stake":4000.0,"win":false,"result":"미적중","profit":-4000.0},{"round":"140회차","sport":"농구","desc":"5805+5809 NBA 2폴더","odds":"@3.01","stake":3000.0,"win":false,"result":"미적중","profit":-3000.0},{"round":"140회차","sport":"농구","desc":"5809 NBA 언더 224.5","odds":"@1.72","stake":4000.0,"win":true,"result":"적중","profit":2880.0},{"round":"140회차","sport":"축구","desc":"5779 릴 H+1.0","odds":"@2.25","stake":3000.0,"win":true,"result":"적중","profit":3750.0},{"round":"140회차","sport":"축구","desc":"5771 브뤼허 H+1.0","odds":"@2.20","stake":3000.0,"win":false,"result":"미적중","profit":-3000.0},{"round":"140회차","sport":"농구","desc":"5567 NBA 언더 214.5","odds":"@1.75","stake":3000.0,"win":true,"result":"적중","profit":2250.0},{"round":"139회차","sport":"축구","desc":"5356 레반테 H-1.0 패","odds":"@1.61","stake":5000.0,"win":true,"result":"적중","profit":3050.0},{"round":"139회차","sport":"축구","desc":"5351 브렌트퍼드 H-1.0 패","odds":"@1.54","stake":5000.0,"win":false,"result":"미적중","profit":-5000.0},{"round":"139회차","sport":"농구","desc":"5319 WKBL 언더 139.5","odds":"@1.74","stake":5000.0,"win":true,"result":"적중","profit":3700.0},{"round":"138회차","sport":"축구","desc":"4폴더 · 축구 2경기 적중","odds":"-","stake":3000.0,"win":false,"result":"미적중","profit":-3000.0},{"round":"138회차","sport":"축구","desc":"4폴더 · 축구 2경기 적중","odds":"-","stake":2000.0,"win":false,"result":"미적중","profit":-2000.0}],"waiting":[{"round":"141회차","no":"6619","desc":"WKBL BNK 썸-삼성생명 · 핸디 H-1.5 승","odds":"@1.68","stake":4000.0,"expect":6720.0,"note":"16:00 경기"},{"round":"141회차","no":"6630","desc":"K리그1 인천-강원 · U/O 2.5 오버","odds":"@2.18","stake":4000.0,"expect":8720.0,"note":"16:30 경기"}],"totals":{"stake":48000.0,"ret":46190.0,"profit":-1810.0,"roi":-3.7708333333333335}},"lounge":{"title":"휴게실","subtitle":"12월 목표 달성률 · 누적 손익 추이","kpis":[{"label":"12월 달성률","value":"0.0%","sub":"목표 1,000,000원"},{"label":"11월 프리시즌","value":"-1,810원","sub":"14건 · ROI -3.77%"},{"label":"이번 주","value":"+3,190원","sub":"11/23~29 주간"}],"goal":{"title":"12월 순수익 100만 원 목표","target":1000000,"current":0,"pct":0.0,"start":"2026-12-01","dday":"D-1 · 11/30 10만 원 충전","caption":"원금 제외 순수익 기준 · 초기 자본 10만 원(최대 20만 원) · 12/1 0시 출발, 매일 13:00 리포트로 갱신","preseason":{"label":"11월 프리시즌 누적","profit":-1810.0,"n":14,"wins":7,"roi":-3.7708333333333335,"week_label":"11/23~29","week_profit":3190.0}},"equity_curve":[{"i":1,"date":"11/22","round":"138회차","game":"5209","desc":"4폴더 · 축구 2경기 적중","fold":4,"win":false,"stake":2000.0,"profit":-2000.0,"cum":-2000.0},{"i":2,"date":"11/22","round":"138회차","game":"5213","desc":"4폴더 · 축구 2경기 적중","fold":4,"win":false,"stake":3000.0,"profit":-3000.0,"cum":-5000.0},{"i":3,"date":"11/23","round":"139회차","game":"5319","desc":"5319 WKBL 언더 139.5","fold":1,"win":true,"stake":5000.0,"profit":3700.0,"cum":-1300.0},{"i":4,"date":"11/23","round":"139회차","game":"5351","desc":"5351 브렌트퍼드 H-1.0 패","fold":1,"win":false,"stake":5000.0,"profit":-5000.0,"cum":-6300.0},{"i":5,"date":"11/23","round":"139회차","game":"5356","desc":"5356 레반테 H-1.0 패","fold":1,"win":true,"stake":5000.0,"profit":3050.0,"cum":-3250.0},{"i":6,"date":"11/25","round":"140회차","game":"5567","desc":"5567 NBA 언더 214.5","fold":1,"win":true,"stake":3000.0,"profit":2250.0,"cum":-1000.0},{"i":7,"date":"11/25","round":"140회차","game":"5771","desc":"5771 브뤼허 H+1.0","fold":1,"win":false,"stake":3000.0,"profit":-3000.0,"cum":-4000.0},{"i":8,"date":"11/25","round":"140회차","game":"5779","desc":"5779 릴 H+1.0","fold":1,"win":true,"stake":3000.0,"profit":3750.0,"cum":-250.0},{"i":9,"date":"11/26","round":"140회차","game":"5809","desc":"5809 NBA 언더 224.5","fold":1,"win":true,"stake":4000.0,"profit":2880.0,"cum":2630.0},{"i":10,"date":"11/26","round":"140회차","game":"5805","desc":"5805+5809 NBA 2폴더","fold":2,"win":false,"stake":3000.0,"profit":-3000.0,"cum":-370.0},{"i":11,"date":"11/26","round":"140회차","game":"5863","desc":"5863 카타르-한국 농구 승","fold":1,"win":false,"stake":4000.0,"profit":-4000.0,"cum":-4370.0},{"i":12,"date":"11/26","round":"140회차","game":"5865","desc":"4폴더 · 농구+축구 혼합","fold":4,"win":false,"stake":2000.0,"profit":-2000.0,"cum":-6370.0},{"i":13,"date":"11/28","round":"141회차","game":"6211","desc":"6211 NBA 언더 228.5","fold":1,"win":true,"stake":3000.0,"profit":2280.0,"cum":-4090.0},{"i":14,"date":"11/28","round":"141회차","game":"6227","desc":"6227 NBA 언더 218.5","fold":1,"win":true,"stake":3000.0,"profit":2280.0,"cum":-1810.0}],"trend":{"low":-6370.0,"low_date":"11/26","low_round":"140회차","low_index":11,"last":-1810.0,"recover":4560.0,"streak":2},"message":{"title":"송이의 한마디","body":["다폴 4건은 전부 미적중(-10,000원), 단폴 10건은 7승 3패(+8,190원)예요. 그중 농구 단폴이 5승 1패 +42.68% — 12월에 반복할 한 줄이 여기 있어요.","11/30 10만 원이 들어오면 문을 열고, 12월 실행표는 오늘 20:00 기획안으로 확정해서 올릴게요.","오늘은 여기 소파에서 잠깐 쉬어요. 11월 실수는 휴게실에 두고, 12월 1일 0시에 다시 출발해요. ☕"],"sign":"— 송이"},"rules":["배당 조회는 비로그인, 구매 때만 로그인 후 즉시 로그아웃","실전 기준: 실질 EV 0.95 이상 또는 2.0점 이상 갭 + 정보 우위","단폴 중심 · 다폴은 검증된 조합만 소액","모든 판단은 2024~2026 누적 배당 DB의 조건부 적중률·ROI로 검증","12월 목표: 초기 자본 최대 20만원, 원금 제외 순수익 100만원"]},"schedule":[{"icon":"⚡","name":"실시간 시차 갭·부상 레이더","cycle":"15분마다","next":"2026-11-29T08:18:13+00:00","mode":"interval15","note":"NBA 해외 오즈·부상 대조"},{"icon":"🧾","name":"141회차 오후 정산 확인","cycle":"오늘 18:45","next":"2026-11-29T09:45:00+00:00","mode":"daily","note":"WKBL · K리그 단폴 2건"},{"icon":"📋","name":"12월 운용 기획안 보고","cycle":"오늘 20:00","next":"2026-11-29T11:00:00+00:00","mode":"daily","note":"19:50 사전 준비"},{"icon":"📥","name":"회차 데이터 자동 누적","cycle":"22:30 · 23:30 · 08:15","next":"2026-11-29T13:30:00+00:00","mode":"daily","note":"초기배당 스냅샷"},{"icon":"📊","name":"누적 성적 리포트","cycle":"매일 13:00","next":"2026-11-30T04:00:00+00:00","mode":"daily","note":"승률·비용·ROI 정리"}]}/*FALLBACK_END*/</script>
 <script>
 (function(){
   "use strict";
@@ -257,8 +291,9 @@
     radar:      { icon:"⚡",  tab:"radar",    key:"radar" },
     analysis:   { icon:"📊", tab:"analysis", key:"analysis" },
     settlement: { icon:"🧾", tab:"settle",   key:"settlement" },
-    lounge:     { icon:"☕", tab:"office",   key:"lounge" }
+    lounge:     { icon:"☕", tab:"lounge",   key:"lounge" }
   };
+  var TABROOM = { radar:"radar", analysis:"analysis", settle:"settlement", lounge:"lounge" };
 
   /* ---------- format ---------- */
   function num(n){ return Number(n).toLocaleString("ko-KR"); }
@@ -377,17 +412,99 @@
       '<div class="sub sp">최근 정산 이력<span class="muted">합계 ' + won(d.totals.profit) + '</span></div>' + hist;
   }
 
+  /* 휴게실 — 누적 순손익 꺾은선 SVG */
+  function equityChart(curve, trend){
+    var n = curve.length; if(!n) return "";
+    var W=340, H=184, L=28, R=12, T=16, B=30;
+    var iw = W-L-R, ih = H-T-B;
+    var vals = curve.map(function(p){ return Number(p.cum)||0; }).concat([0]);
+    var hi = Math.max.apply(null, vals), lo = Math.min.apply(null, vals);
+    var padv = Math.max(400, (hi-lo)*0.16); hi += padv; lo -= padv;
+    function px(i){ return n<2 ? L+iw/2 : L + iw*i/(n-1); }
+    function py(v){ return T + ih*((hi-v)/(hi-lo)); }
+    var zy = py(0);
+    var pts = curve.map(function(p,i){ return [px(i), py(Number(p.cum)||0)]; });
+    var line = pts.map(function(p,i){ return (i?"L":"M") + p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+    var area = "M" + pts[0][0].toFixed(1) + "," + zy.toFixed(1) + " " +
+      pts.map(function(p){ return "L" + p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") +
+      " L" + pts[n-1][0].toFixed(1) + "," + zy.toFixed(1) + " Z";
+    var li = (trend && typeof trend.low_index === "number") ? Math.min(Math.max(trend.low_index,0), n-1) : 0;
+    var rec = pts.slice(li).map(function(p,i){ return (i?"L":"M") + p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+    var grid = [0.25,0.5,0.75].map(function(f){
+      var y = (T+ih*f).toFixed(1);
+      return '<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="#f1f2f6"/>';
+    }).join("");
+    var dots = curve.map(function(p,i){
+      var up = Number(p.profit) > 0, last = (i === n-1);
+      var col = up ? "#1f9d61" : "#d24b60";
+      var cx = pts[i][0].toFixed(1), cy = pts[i][1].toFixed(1);
+      return '<g class="eqpt" data-i="'+i+'" aria-label="'+esc(p.date+" "+p.round+" "+won(p.profit)+" 누적 "+won(p.cum))+'">' +
+        '<circle cx="'+cx+'" cy="'+cy+'" r="9" fill="transparent"/>' +
+        '<circle cx="'+cx+'" cy="'+cy+'" r="'+(last?3.6:2.4)+'" fill="'+(last?col:"#fff")+'" stroke="'+col+'" stroke-width="'+(last?0:1.6)+'"/>' +
+        '<title>'+esc(p.date+" "+p.round+" · "+p.desc+" · "+won(p.profit)+" · 누적 "+won(p.cum))+'</title></g>';
+    }).join("");
+    return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="누적 순손익 추이 '+n+'건">' +
+      '<defs><linearGradient id="eqGrad" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#e5678c" stop-opacity=".20"/><stop offset="100%" stop-color="#e5678c" stop-opacity="0"/>' +
+      '</linearGradient></defs>' + grid +
+      '<line x1="'+L+'" y1="'+zy.toFixed(1)+'" x2="'+(W-R)+'" y2="'+zy.toFixed(1)+'" stroke="#c9cdd6" stroke-dasharray="3 3"/>' +
+      '<text x="'+(L-5)+'" y="'+(zy+3).toFixed(1)+'" text-anchor="end" font-size="8" font-weight="700" fill="#9aa0a8">0</text>' +
+      '<path d="'+area+'" fill="url(#eqGrad)"/>' +
+      '<path d="'+line+'" fill="none" stroke="#f2c3d1" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>' +
+      '<path d="'+rec+'" fill="none" stroke="#1f9d61" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' +
+      dots +
+      '<text x="'+L+'" y="'+(H-10)+'" font-size="8" font-weight="700" fill="#9aa0a8">'+esc(curve[0].date)+' 시작</text>' +
+      '<text x="'+(W-R)+'" y="'+(H-10)+'" text-anchor="end" font-size="8" font-weight="700" fill="#9aa0a8">'+esc(curve[n-1].date)+' 현재</text>' +
+      '</svg>';
+  }
+
   function renderLounge(d){
-    var rules = (d.rules||[]).map(function(r,i){
-      return '<div class="li"><span class="dot">' + (i+1) + '</span><span>' + esc(r) + '</span></div>';
-    }).join("");
-    var miles = (d.milestones||[]).map(function(m){
-      return '<div class="tr"><div><div class="nm">' + esc(m.what) + '</div></div>' +
-        '<div class="roi">' + esc(m.when) + '</div><div class="pnl">→</div></div>';
-    }).join("");
-    return kpis(d.kpis) +
-      '<div class="sub">운용 원칙<span class="muted">4파트 공통</span></div>' + rules +
-      '<div class="sub sp">다음 마일스톤</div>' + miles;
+    var g = d.goal || {}, curve = d.equity_curve || [], tr = d.trend || {}, pre = g.preseason || {};
+    var pct = Math.max(0, Math.min(100, Number(g.pct)||0));
+
+    var goal = '<div class="goalcard">' +
+      '<div class="goal-head"><div class="goal-ttl">' + esc(g.title || "12월 목표") + '</div>' +
+        '<div class="dday">' + esc(g.dday || "") + '</div></div>' +
+      '<div class="goal-num"><b>' + pct.toFixed(1) + '%</b><span>' + num(g.current) + '원 <i>/</i> ' + num(g.target) + '원</span></div>' +
+      '<div class="bar goalbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct.toFixed(1) + '" aria-label="12월 순수익 목표 달성률">' +
+        '<i data-w="' + pct.toFixed(1) + '"></i>' +
+        '<em class="tick" style="left:25%"></em><em class="tick" style="left:50%"></em><em class="tick" style="left:75%"></em></div>' +
+      '<div class="scale"><span>0</span><span>25만</span><span>50만</span><span>75만</span><span>100만</span></div>' +
+      '<div class="goal-foot">' + esc(g.caption || "") +
+        (pre.label ? '<br>' + esc(pre.label) + ' <b class="' + cls(pre.profit) + '">' + won(pre.profit) + '</b> · ' +
+           esc(pre.week_label || "") + ' <b class="' + cls(pre.week_profit) + '">' + won(pre.week_profit) + '</b>' : '') +
+      '</div></div>';
+
+    var chart = "";
+    if(curve.length){
+      var last = curve[curve.length-1];
+      var chips = [];
+      chips.push('<span>최저 <b class="neg">' + won(tr.low) + '</b> · ' + esc((tr.low_date||"") + " " + (tr.low_round||"")) + '</span>');
+      chips.push('<span>현재 <b class="' + cls(last.cum) + '">' + won(last.cum) + '</b></span>');
+      if(Number(tr.recover) > 0) chips.push('<span>회복 <b class="pos">' + won(tr.recover) + '</b></span>');
+      if(Number(tr.streak) > 1) chips.push('<span>' + tr.streak + '연속 적중</span>');
+      chart = '<div class="sub sp">누적 순손익 추이<span class="muted">' + curve.length + '건 · ' + esc(curve[0].date) + '~' + esc(last.date) + '</span></div>' +
+        '<div class="chartbox" id="eqChart">' + equityChart(curve, tr) + '</div>' +
+        '<div class="chartread" id="eqRead"><b>' + esc(last.date) + ' ' + esc(last.round) + '</b> · ' + esc(last.desc) + ' · ' +
+          '<span class="' + cls(last.profit) + '">' + won(last.profit) + '</span> · 누적 <span class="' + cls(last.cum) + '">' + won(last.cum) + '</span></div>' +
+        '<div class="chips">' + chips.join("") + '</div>';
+    }
+
+    var msg = "";
+    if(d.message){
+      msg = '<div class="msgcard"><div class="mh">☕ ' + esc(d.message.title || "송이의 한마디") + '</div>' +
+        (d.message.body||[]).map(function(t){ return '<p>' + esc(t) + '</p>'; }).join("") +
+        (d.message.sign ? '<div class="sign">' + esc(d.message.sign) + '</div>' : '') + '</div>';
+    }
+
+    var rules = "";
+    if((d.rules||[]).length){
+      rules = '<div class="sub sp">운용 원칙<span class="muted">4파트 공통</span></div>' +
+        d.rules.map(function(r,i){
+          return '<div class="li"><span class="dot">' + (i+1) + '</span><span>' + esc(r) + '</span></div>';
+        }).join("");
+    }
+    return kpis(d.kpis) + goal + chart + msg + rules;
   }
 
   function renderSchedule(d){
@@ -417,10 +534,11 @@
     else if(room.key==="analysis") srcTxt = "DB 2024–2026";
     else if(room.key==="command") srcTxt = "141회차 기준";
     else if(room.key==="settlement") srcTxt = "송이 단독";
+    else if(room.key==="lounge") srcTxt = "12월 D-1";
     else srcTxt = "Lv.3";
     return '<div class="dc-head"><div class="dc-ico">' + room.icon + '</div>' +
       '<div class="dc-ttl"><h3>' + esc(d.title) + ' ' + liveTag + '</h3><p>' + esc(d.subtitle) + '</p></div>' +
-      '<div class="dc-right">' + (showBack ? '<button class="ghost" id="toMap" type="button">지도에서 보기</button>' : '') +
+      '<div class="dc-right">' + (showBack ? '<button class="ghost" id="toMap" type="button" data-room="' + room.key + '">지도에서 보기</button>' : '') +
       '<div class="dc-src">' + srcTxt + '<br>실시간</div></div></div>';
   }
 
@@ -449,7 +567,7 @@
       html = '<div class="dc-head"><div class="dc-ico">🗓️</div><div><h3>일정 <span class="tag">AUTO</span></h3>' +
              '<p>가동 중인 자동 스케줄</p></div><div class="dc-src">KST<br>자동 실행</div></div>' + renderSchedule(DATA);
     } else {
-      var roomKey = (tab === "office") ? state.room : (tab === "radar" ? "radar" : (tab === "analysis" ? "analysis" : "settlement"));
+      var roomKey = (tab === "office") ? state.room : (TABROOM[tab] || "command");
       var room = ROOMS[roomKey];
       var body = (RENDER[room.key] || renderCommand)(DATA[room.key]);
       html = head(room, tab !== "office") + body;
@@ -463,14 +581,40 @@
     });
 
     var btn = $("#toMap");
-    if(btn) btn.addEventListener("click", function(){ state.tab = "office"; render(); });
+    if(btn) btn.addEventListener("click", function(){
+      if(state.tab === "lounge") state.room = "lounge";
+      state.tab = "office"; render();
+    });
 
-    $("#bannerSub").textContent = (tab==="office")
-      ? "레이더 · 분석 · 정산 · 지휘가 지금 이 순간에도 움직이고 있어요"
-      : (tab==="schedule" ? "오늘 남은 자동 보고 2건 · 18:45 정산, 20:00 12월 기획안" : DATA[ROOMS[tabRoomKey()].key].subtitle + " 현황을 보여드려요");
+    // 누적 손익 차트 — 점을 짚으면 건별 내역
+    var eq = $("#eqChart");
+    if(eq){
+      var curve = (DATA.lounge && DATA.lounge.equity_curve) || [];
+      var read = $("#eqRead");
+      var showPt = function(i){
+        var p = curve[Number(i)]; if(!p || !read) return;
+        read.innerHTML = '<b>' + esc(p.date) + ' ' + esc(p.round) + '</b> · ' + esc(p.desc) + ' · ' +
+          '<span class="' + cls(p.profit) + '">' + won(p.profit) + '</span> · 누적 <span class="' + cls(p.cum) + '">' + won(p.cum) + '</span>';
+        $$(".eqpt", eq).forEach(function(g){ g.classList.toggle("is-hit", g.getAttribute("data-i") === String(i)); });
+      };
+      var onPoint = function(e){
+        var g = e.target.closest ? e.target.closest(".eqpt") : null;
+        if(g) showPt(g.getAttribute("data-i"));
+      };
+      eq.addEventListener("pointerover", onPoint);
+      eq.addEventListener("click", onPoint);
+      eq.addEventListener("focusin", onPoint);
+    }
+
+    var BANNER = {
+      office: "레이더 · 분석 · 정산 · 지휘가 지금 이 순간에도 움직이고 있어요",
+      schedule: "오늘 남은 자동 보고 2건 · 18:45 정산, 20:00 12월 기획안",
+      lounge: "12월 목표 달성률과 누적 손익 추이·회복 추세를 보고 있어요"
+    };
+    $("#bannerSub").textContent = BANNER[tab] ||
+      ((DATA[TABROOM[tab] || "command"].subtitle) + " 현황을 보여드려요");
     $("#mapClock").textContent = kst(new Date()) + " KST";
   }
-  function tabRoomKey(){ return state.tab==="radar"?"radar":(state.tab==="analysis"?"analysis":"settlement"); }
 
   /* ---------- events ---------- */
   $("#tabs").addEventListener("click", function(e){

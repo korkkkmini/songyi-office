@@ -81,6 +81,45 @@ for r in settled:
         "profit": ret - stake,
     })
 
+# ── 누적 손익 추이 (정산 완료 14건 · 구매 순) ──
+equity = []
+cum = 0.0
+for idx, r in enumerate(settled, 1):
+    rnd, desc, _odds = LABEL[r["ticket_no"]]
+    stake = float(r["bet_amount"]); ret = float(r["actual_payout"] or 0)
+    pl = ret - stake
+    cum += pl
+    equity.append({
+        "i": idx,
+        "date": r["purchase_date"][5:].replace("-", "/"),
+        "round": rnd,
+        "game": r["picks_summary"].split()[0],
+        "desc": desc,
+        "fold": int(r["folders"]),
+        "win": r["status"] == "적중",
+        "stake": stake,
+        "profit": round(pl, 2),
+        "cum": round(cum, 2),
+    })
+
+low = min(equity, key=lambda p: p["cum"])
+low_index = equity.index(low)
+streak = 0
+for p in reversed(equity):
+    if p["profit"] > 0:
+        streak += 1
+    else:
+        break
+
+# 11/23~29 구매분 주간 손익
+week = [r for r in settled if r["purchase_date"] >= "2026-11-23"]
+week_profit = sum(float(r["actual_payout"] or 0) - float(r["bet_amount"]) for r in week)
+
+GOAL_TARGET = 1000000
+GOAL_CURRENT = 0  # 12월 본선 시작 전
+df_ = by_folder["다폴"]; sp_ = by_folder["단폴"]; bk = by_sport["농구"]
+df_txt = "전부 미적중" if df_["w"] == 0 else f"{df_['w']}승 {df_['l']}패"
+
 waiting = []
 for r in pending:
     waiting.append({
@@ -180,23 +219,50 @@ data = {
                    "roi": profit / tot_stake * 100},
     },
     "lounge": {
-        "title": "라운지",
-        "subtitle": "운용 원칙 · 다음 마일스톤",
+        "title": "휴게실",
+        "subtitle": "12월 목표 달성률 · 누적 손익 추이",
         "kpis": [
-            {"label": "레벨", "value": "Lv.3", "sub": "송이"},
-            {"label": "가동 파트", "value": "4개", "sub": "레이더·분석·정산·지휘"},
-            {"label": "다음 충전", "value": "10만원", "sub": "11/30 예정"},
+            {"label": "12월 달성률", "value": f"{GOAL_CURRENT/GOAL_TARGET*100:.1f}%", "sub": "목표 1,000,000원"},
+            {"label": "11월 프리시즌", "value": won(profit), "sub": f"{len(settled)}건 · ROI {profit/tot_stake*100:+.2f}%"},
+            {"label": "이번 주", "value": won(week_profit), "sub": "11/23~29 주간"},
         ],
+        "goal": {
+            "title": "12월 순수익 100만 원 목표",
+            "target": GOAL_TARGET,
+            "current": GOAL_CURRENT,
+            "pct": GOAL_CURRENT / GOAL_TARGET * 100,
+            "start": "2026-12-01",
+            "dday": "D-1 · 11/30 10만 원 충전",
+            "caption": "원금 제외 순수익 기준 · 초기 자본 10만 원(최대 20만 원) · 12/1 0시 출발, 매일 13:00 리포트로 갱신",
+            "preseason": {
+                "label": "11월 프리시즌 누적",
+                "profit": profit, "n": len(settled), "wins": wins, "roi": profit / tot_stake * 100,
+                "week_label": "11/23~29", "week_profit": week_profit,
+            },
+        },
+        "equity_curve": equity,
+        "trend": {
+            "low": low["cum"], "low_date": low["date"], "low_round": low["round"],
+            "low_index": low_index, "last": equity[-1]["cum"],
+            "recover": round(equity[-1]["cum"] - low["cum"], 2), "streak": streak,
+        },
+        "message": {
+            "title": "송이의 한마디",
+            "body": [
+                f"다폴 {df_['n']}건은 {df_txt}({won(df_['ret']-df_['stake'])}), "
+                f"단폴 {sp_['n']}건은 {sp_['w']}승 {sp_['l']}패({won(sp_['ret']-sp_['stake'])})예요. "
+                f"그중 농구 단폴이 {bk['w']}승 {bk['l']}패 {(bk['ret']-bk['stake'])/bk['stake']*100:+.2f}% — 12월에 반복할 한 줄이 여기 있어요.",
+                "11/30 10만 원이 들어오면 문을 열고, 12월 실행표는 오늘 20:00 기획안으로 확정해서 올릴게요.",
+                "오늘은 여기 소파에서 잠깐 쉬어요. 11월 실수는 휴게실에 두고, 12월 1일 0시에 다시 출발해요. ☕",
+            ],
+            "sign": "— 송이",
+        },
         "rules": [
             "배당 조회는 비로그인, 구매 때만 로그인 후 즉시 로그아웃",
             "실전 기준: 실질 EV 0.95 이상 또는 2.0점 이상 갭 + 정보 우위",
             "단폴 중심 · 다폴은 검증된 조합만 소액",
             "모든 판단은 2024~2026 누적 배당 DB의 조건부 적중률·ROI로 검증",
             "12월 목표: 초기 자본 최대 20만원, 원금 제외 순수익 100만원",
-        ],
-        "milestones": [
-            {"when": "11/30", "what": "10만원 충전 (최대 20만원 초기 자본)"},
-            {"when": "12월", "what": "원금 제외 순수익 100만원 · 매일 13:00 누적 리포트"},
         ],
     },
     "schedule": [
@@ -216,6 +282,8 @@ data = {
 out = os.path.join(BASE, "data.json")
 json.dump(data, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 print(json.dumps({"settled": len(settled), "wins": wins, "stake": tot_stake, "ret": tot_ret,
+                  "equity": [(p["date"], p["profit"], p["cum"]) for p in equity],
+                  "trend": {"low": low["cum"], "last": cum, "week": week_profit}, 
                   "profit": profit, "roi": round(profit/tot_stake*100, 2),
                   "folder": {k: block(v) for k, v in by_folder.items()},
                   "sport": {k: block(v) for k, v in by_sport.items()},
