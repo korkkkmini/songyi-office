@@ -232,7 +232,14 @@
   var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
 
   var FALLBACK = null;
-  try { var rawFB = $("#fallbackData").textContent.trim(); if(rawFB && rawFB !== "null"){ FALLBACK = JSON.parse(rawFB); } } catch(e){ FALLBACK = null; }
+  try {
+    var rawFB = ($("#fallbackData").textContent || "")
+      .replace(/^\/\*FALLBACK_START\*\//, "")
+      .replace(/\/\*FALLBACK_END\*\/$/, "")
+      .replace(/^\/\*FALLBACK_END\*\//, "")
+      .trim();
+    if(rawFB && rawFB !== "null"){ FALLBACK = JSON.parse(rawFB); }
+  } catch(e){ FALLBACK = null; }
 
   var DATA = FALLBACK;
   var SOURCE = FALLBACK ? "내장 데이터" : null;
