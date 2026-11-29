@@ -255,7 +255,7 @@ data = {
         "kpis": [
             {"label": "정산", "value": f"{len(settled)}건", "sub": f"{wins}승 {len(settled)-wins}패"},
             {"label": "적중률", "value": f"{wins/len(settled)*100:.1f}%", "sub": f"투입 {tot_stake:,.0f}원"},
-            {"label": "잔여 예치금", "value": f"{BALANCE:,}원", "sub": "2폴 3건 15,500원 구매 후 · 11/30 충전"},
+            {"label": "잔여 예치금", "value": f"{BALANCE:,}원", "sub": "2폴 3건 구매 후 · 11/30 충전"},
         ],
         "history": list(reversed(history)),
         "waiting": waiting,
