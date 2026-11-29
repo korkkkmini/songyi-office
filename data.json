@@ -1,12 +1,12 @@
 {
   "meta": {
-    "generated_at": "2026-11-29T20:00:47+09:00",
-    "generated_label": "11월 29일 20:00",
+    "generated_at": "2026-11-29T20:01:37+09:00",
+    "generated_label": "11월 29일 20:01",
     "office": "송이 프로토 본부",
     "round": "141회차",
     "level": "Lv.3 송이",
     "parts": 4,
-    "balance": 15530
+    "balance": 30
   },
   "command": {
     "title": "지휘실",
@@ -208,8 +208,8 @@
       },
       {
         "label": "잔여 예치금",
-        "value": "15,530원",
-        "sub": "6619·6630 환급 반영 추정 · 11/30 충전"
+        "value": "30원",
+        "sub": "2폴 3건 15,500원 구매 후 · 11/30 충전"
       }
     ],
     "history": [
