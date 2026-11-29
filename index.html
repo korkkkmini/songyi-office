@@ -56,7 +56,7 @@
 
   /* layout + cards */
   .layout{display:grid;gap:14px;margin-top:14px;align-items:start}
-  @media(min-width:900px){.layout{grid-template-columns:1.06fr .94fr}}
+  @media(min-width:900px){.layout{grid-template-columns:1.06fr .94fr}.layout.solo{grid-template-columns:minmax(0,1fr)}.layout.solo .detail-card{max-width:780px;margin:0 auto;width:100%}}
   .card{background:#fff;border:1px solid #ececf1;border-radius:20px;box-shadow:0 1px 2px rgba(16,20,28,.03),0 10px 30px rgba(16,20,28,.05)}
 
   /* map */
@@ -87,7 +87,9 @@
   .dc-ico{width:34px;height:34px;flex:0 0 auto;border-radius:11px;background:#f5f6f9;display:grid;place-items:center;font-size:17px}
   .dc-head h3{margin:0;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .dc-head p{margin:3px 0 0;font-size:11px;color:#868b93}
-  .dc-src{margin-left:auto;font-size:10px;color:#9aa0a8;white-space:nowrap;text-align:right;line-height:1.35}
+  .dc-ttl{min-width:0}
+  .dc-right{margin-left:auto;display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .dc-src{font-size:10px;color:#9aa0a8;white-space:nowrap;text-align:right;line-height:1.35}
   .tag{font-size:9px;font-weight:800;letter-spacing:.05em;color:#1f9d61;background:#eafaf1;border-radius:6px;padding:2px 6px}
   .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
   .kpi{background:#f8f9fb;border:1px solid #f0f1f5;border-radius:14px;padding:9px 10px;min-width:0}
@@ -147,7 +149,7 @@
   .srow .nx{text-align:right;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
   .srow .cd{font-size:9.5px;color:#b8566f;font-weight:800;text-align:right;margin-top:2px}
 
-  .ghost{border:1px solid #e3e5ea;background:#fff;color:#5c626b;font:inherit;font-size:10.5px;font-weight:800;border-radius:999px;padding:4px 9px;cursor:pointer;margin-left:auto;white-space:nowrap}
+  .ghost{border:1px solid #e3e5ea;background:#fff;color:#5c626b;font:inherit;font-size:10.5px;font-weight:800;border-radius:999px;padding:4px 9px;cursor:pointer;white-space:nowrap}
   .ghost:hover{border-color:#d8dbe2;color:#1b1d22}
   .ghost:focus-visible{outline:2px solid #e5678c;outline-offset:2px}
 
@@ -402,7 +404,7 @@
                  settlement:renderSettlement, lounge:renderLounge };
 
   /* ---------- page composition ---------- */
-  function head(room){
+  function head(room, showBack){
     var d = DATA[room.key];
     var liveTag = (room.key==="radar") ? '<span class="tag">LIVE</span>' :
                   (room.key==="settlement" ? '<span class="tag">정산</span>' : "");
@@ -413,8 +415,9 @@
     else if(room.key==="settlement") srcTxt = "송이 단독";
     else srcTxt = "Lv.3";
     return '<div class="dc-head"><div class="dc-ico">' + room.icon + '</div>' +
-      '<div><h3>' + esc(d.title) + ' ' + liveTag + '</h3><p>' + esc(d.subtitle) + '</p></div>' +
-      '<div class="dc-src">' + srcTxt + '<br>실시간</div></div>';
+      '<div class="dc-ttl"><h3>' + esc(d.title) + ' ' + liveTag + '</h3><p>' + esc(d.subtitle) + '</p></div>' +
+      '<div class="dc-right">' + (showBack ? '<button class="ghost" id="toMap" type="button">지도에서 보기</button>' : '') +
+      '<div class="dc-src">' + srcTxt + '<br>실시간</div></div></div>';
   }
 
   function render(){
@@ -445,8 +448,7 @@
       var roomKey = (tab === "office") ? state.room : (tab === "radar" ? "radar" : (tab === "analysis" ? "analysis" : "settlement"));
       var room = ROOMS[roomKey];
       var body = (RENDER[room.key] || renderCommand)(DATA[room.key]);
-      var back = (tab === "office") ? "" : '<button class="ghost" id="toMap">지도에서 보기</button>';
-      html = head(room).replace('</h3>', '</h3>' + back) + body;
+      html = head(room, tab !== "office") + body;
     }
     detail.innerHTML = html;
     detail.classList.remove("fade"); void detail.offsetWidth; detail.classList.add("fade");
