@@ -34,6 +34,18 @@ SPORT = {
     "CA12-EEB1-D769-DE60": "농구", "CA1A-EEB1-D769-D0C0": "축구",
 }
 by_sport = collections.defaultdict(lambda: {"n": 0, "w": 0, "l": 0, "stake": 0.0, "ret": 0.0})
+
+def sport_of(r):
+    """종목 분류 — 표에 없는 신규 티켓은 픽 요약 키워드로 판정한다."""
+    if r["ticket_no"] in SPORT:
+        return SPORT[r["ticket_no"]]
+    s = r.get("picks_summary") or ""
+    if any(k in s for k in ("농구", "NBA", "WKBL", "KBL", "FIBA")):
+        return "농구"
+    if any(k in s for k in ("배구", "V리그", "KOVO")):
+        return "배구"
+    return "축구"
+
 for r in settled:
     stake = float(r["bet_amount"]); ret = float(r["actual_payout"] or 0)
     folder = "단폴" if int(r["folders"]) == 1 else "다폴"
@@ -41,29 +53,41 @@ for r in settled:
     b["n"] += 1; b["stake"] += stake; b["ret"] += ret
     b["w" if r["status"] == "적중" else "l"] += 1
     if folder == "단폴":
-        s = by_sport[SPORT[r["ticket_no"]]]
+        s = by_sport[sport_of(r)]
         s["n"] += 1; s["stake"] += stake; s["ret"] += ret
         s["w" if r["status"] == "적중" else "l"] += 1
 
-# ── 월별 집계 (송이 단독 · 구매일 YYYY-MM 기준) ──
+# ── 월별 집계 (송이 단독 · 시즌 귀속 기준) ──
+# 호상 님 지시(2026-11-30): "2026-11-30 구매분부터 실전이며 2026년 12월 이력에 포함시켜라."
+# → 11/30 이후 구매분은 '2026년 12월(실전)', 11/23~29 구매분만 '2026년 11월(실험·연습)'으로 귀속한다.
+SEASON_START = "2026-11-30"
+SEASON_LABEL = {"2026-11": "2026년 11월 (실험·연습)", "2026-12": "2026년 12월 (실전)"}
+SEASON_SHORT = {"2026-11": "11월 실험", "2026-12": "12월 실전"}
+
+def season_month(pdate):
+    """구매일 → 시즌 월 키. 11/30 이후는 12월 실전으로 묶는다."""
+    return "2026-12" if (pdate or "") >= SEASON_START else "2026-11"
+
 by_month = {}
 def mslot(key):
     return by_month.setdefault(key, {"n": 0, "w": 0, "l": 0, "stake": 0.0, "ret": 0.0,
                                    "pending": 0, "pending_stake": 0.0})
 for r in settled:
-    b = mslot(r["purchase_date"][:7])
+    b = mslot(season_month(r["purchase_date"]))
     b["n"] += 1; b["stake"] += float(r["bet_amount"]); b["ret"] += float(r["actual_payout"] or 0)
     b["w" if r["status"] == "적중" else "l"] += 1
 for r in unsettled:
-    b = mslot(r["purchase_date"][:7])
+    b = mslot(season_month(r["purchase_date"]))
     b["pending"] += 1; b["pending_stake"] += float(r["bet_amount"])
+mslot("2026-12")  # 실전 첫날부터 12월 칸이 비어 있어도 화면에 보이게 한다
 
 monthly = []
 for key in sorted(by_month):
     b = by_month[key]; y_, m_ = key.split("-")
     pl = b["ret"] - b["stake"]
     monthly.append({
-        "month": key, "label": f"{y_}년 {int(m_)}월", "short": f"{int(m_)}월",
+        "month": key, "label": SEASON_LABEL.get(key, f"{y_}년 {int(m_)}월"),
+        "short": SEASON_SHORT.get(key, f"{int(m_)}월"),
         "n": b["n"], "w": b["w"], "l": b["l"], "pending": b["pending"],
         "win_rate": (b["w"] / b["n"] * 100) if b["n"] else 0.0,
         "stake": b["stake"], "ret": b["ret"], "profit": pl,
@@ -100,14 +124,30 @@ LABEL = {
     "EA1A-8DD3-9701-D330": ("141회차", "6227 NBA 언더 218.5", "@1.76"),
     "CA12-EEB1-D769-DE60": ("141회차", "6619 WKBL BNK 핸디 -1.5", "@1.68"),
     "CA1A-EEB1-D769-D0C0": ("141회차", "6630 K리그1 인천-강원 오버 2.5", "@2.18"),
+    "EA1B-0184-B639-D500": ("141회차", "2폴 · 아코루냐 U3.5 + 클리블랜드 H-1.5 패", "@3.64"),
+    "B213-0584-F731-DB10": ("141회차", "2폴 · 카타르 H+19.5 패 + 오세르 U2.5", "@3.75"),
+    "CA1B-03E5-5659-D030": ("141회차", "2폴 · 레바논-중국 패 + 툴루즈 O2.5", "@4.03"),
 }
+
+def label_of(r):
+    """화면용 정산 이력 라벨 — 표에 없는 신규 티켓은 픽 요약으로 대신한다."""
+    if r["ticket_no"] in LABEL:
+        return LABEL[r["ticket_no"]]
+    desc = re.sub(r"\s*@[\d.]+", "", r.get("picks_summary") or "").replace("_", " ")
+    odds = r.get("expected_odds") or 0
+    try:
+        odds_txt = f"@{float(odds):.2f}"
+    except Exception:
+        odds_txt = "-"
+    return (f"{r['round_no']}회차", desc[:60], odds_txt)
+
 history = []
 for r in settled:
-    rnd, desc, odds = LABEL[r["ticket_no"]]
+    rnd, desc, odds = label_of(r)
     stake = float(r["bet_amount"]); ret = float(r["actual_payout"] or 0)
     history.append({
-        "month": r["purchase_date"][:7], "date": r["purchase_date"][5:].replace("-", "/"),
-        "round": rnd, "sport": SPORT[r["ticket_no"]], "desc": desc, "odds": odds,
+        "month": season_month(r["purchase_date"]), "date": r["purchase_date"][5:].replace("-", "/"),
+        "round": rnd, "sport": sport_of(r), "desc": desc, "odds": odds,
         "stake": stake, "win": r["status"] == "적중",
         "result": "적중" if r["status"] == "적중" else "미적중",
         "profit": ret - stake,
@@ -117,7 +157,7 @@ for r in settled:
 equity = []
 cum = 0.0
 for idx, r in enumerate(settled, 1):
-    rnd, desc, _odds = LABEL[r["ticket_no"]]
+    rnd, desc, _odds = label_of(r)
     stake = float(r["bet_amount"]); ret = float(r["actual_payout"] or 0)
     pl = ret - stake
     cum += pl
@@ -147,11 +187,16 @@ for p in reversed(equity):
 week = [r for r in settled if r["purchase_date"] >= "2026-11-23"]
 week_profit = sum(float(r["actual_payout"] or 0) - float(r["bet_amount"]) for r in week)
 
-# 예치금: 11/29 6619·6630 적중 환급 후 15,530원 → 저녁 2폴 3건(5,500+5,000+5,000=15,500원) 구매 → 잔여 30원
-BALANCE = 30
+# 예치금: 11/29 밤 3건(15,500원) 구매 후 30원 → 11/30 10만 원 충전 → 로그인 화면 확인 100,030원
+BALANCE = 100030
 
 GOAL_TARGET = 1000000
-GOAL_CURRENT = 0  # 12월 본선 시작 전
+# 12월 실전 목표 달성률 = 11/30 이후 구매분의 순손익 누적 (11월 실험·연습은 제외)
+GOAL_CURRENT = sum(float(r["actual_payout"] or 0) - float(r["bet_amount"])
+                   for r in settled if (r["purchase_date"] or "") >= SEASON_START)
+NOV_SETTLED = [r for r in settled if (r["purchase_date"] or "") < SEASON_START]
+NOV_PROFIT = sum(float(r["actual_payout"] or 0) - float(r["bet_amount"]) for r in NOV_SETTLED)
+NOV_STAKE = sum(float(r["bet_amount"]) for r in NOV_SETTLED)
 df_ = by_folder["다폴"]; sp_ = by_folder["단폴"]; bk = by_sport["농구"]
 df_txt = "전부 미적중" if df_["w"] == 0 else f"{df_['w']}승 {df_['l']}패"
 
@@ -167,7 +212,7 @@ for r in unsettled:
     no = "+".join(dups[:3]) if dups else summary.split()[0]
     folds = int(r["folders"] or 1)
     waiting.append({
-        "month": r["purchase_date"][:7],
+        "month": season_month(r["purchase_date"]),
         "round": f"{r['round_no']}회차", "no": no,
         "desc": wait_brief(summary),
         "odds": f'@{float(r["expected_odds"]):,.2f}',
@@ -183,13 +228,65 @@ inj_teams = sum(1 for v in radar_state["last_inj"].values() if v)
 
 db_total = 130731
 now = datetime.datetime.now(KST).replace(microsecond=0)
+def _cycle_text(fm):
+    """action.md 프런트매터의 schedule 을 사람이 읽는 주기 문구로."""
+    m_int = re.search(r"every:\s*'?(\d+[mh])", fm)
+    times = re.findall(r"at:\s*'?\"?(\d{2}:\d{2})", fm)
+    if "interval" in fm and m_int:
+        v = m_int.group(1)
+        return v.replace("m", "분").replace("h", "시간") + "마다"
+    if times:
+        return "매일 " + " · ".join(times)
+    return "정기"
+
+
+def load_schedule():
+    """실제 등록된 정기 액션 메타에서 스케줄 카드를 만든다(하드코딩 금지)."""
+    items = []
+    root = os.path.join(WS, "scheduled-actions")
+    skip = ("에스디아이", "Muse", "muse", "explore", "my-day", "heartbeat", "아침 브리핑")
+    try:
+        names = sorted(os.listdir(root))
+    except Exception:
+        return items
+    for n in names:
+        p = os.path.join(root, n)
+        mp = os.path.join(p, "meta.json")
+        ap = os.path.join(p, "action.md")
+        if not (os.path.isdir(p) and os.path.exists(mp) and os.path.exists(ap)):
+            continue
+        try:
+            txt = open(ap, encoding="utf-8").read()
+            meta = json.load(open(mp, encoding="utf-8"))
+        except Exception:
+            continue
+        if "paused: true" in txt or not meta.get("next_run_at"):
+            continue          # 다음 실행이 잡혀 있지 않으면 가동 중이 아니다
+        if meta.get("state") in ("paused", "completed", "draft"):
+            continue
+        title = n
+        fm = ""
+        if txt.startswith("---"):
+            parts = txt.split("---", 2)
+            if len(parts) >= 3:
+                fm = parts[1]
+        for line in (fm or txt).splitlines():
+            if line.startswith("title:"):
+                title = line.split(":", 1)[1].strip().strip('"').strip("'")
+                break
+        if any(k in title for k in skip):
+            continue
+        items.append({"icon": "⚡", "name": title, "cycle": _cycle_text(fm),
+                      "next": meta.get("next_run_at") or "", "mode": "daily", "note": ""})
+    items.sort(key=lambda x: x["next"])
+    return items[:6]
 
 data = {
     "meta": {
         "generated_at": now.isoformat(),
         "generated_label": now.strftime("%m월 %d일 %H:%M"),
         "office": "송이 프로토 본부",
-        "round": "141회차",
+        "round": "142회차",
         "level": "Lv.3 송이",
         "parts": 4,
         "balance": BALANCE,
@@ -205,7 +302,7 @@ data = {
         "folder": [dict(name=k, **block(v)) for k, v in by_folder.items()],
         "sport": [dict(name=k, **block(v)) for k, v in by_sport.items()],
         "stake": tot_stake, "ret": tot_ret, "profit": profit,
-        "next": "11/30 10만 원 충전 → 12월 순수익 100만 원 목표",
+        "next": "11/30 충전 확인 100,030원 · 검문 미달 0건 → 12월 순수익 100만 원 목표",
     },
     "radar": {
         "title": "레이더실",
@@ -228,25 +325,25 @@ data = {
             {"tag": "갭", "no": "6829", "game": "포틀랜드 vs 뉴올리언스", "market": "핸디 -8.5",
              "line": "배트맨 -8.5 vs DK -10.5", "gap": "2.0점", "ev": "승 0.937", "why": "양 팀 결장 5명", "hot": False},
         ],
-        "note": "예치금 90원으로 오늘 신호는 기록만 — 11/30 충전 후 집행 재개",
+        "note": "예치금 100,030원으로 12월 실전 개시 — 3중 검문 통과 시에만 집행",
     },
     "analysis": {
         "title": "데이터 분석실",
         "subtitle": "2024~2026 국내배당 13만 건",
         "kpis": [
             {"label": "누적 경기", "value": f"{db_total:,}", "sub": "2024~2026"},
-            {"label": "오늘 스캔", "value": "36경기", "sub": "141회차 전수"},
-            {"label": "브리핑 마켓", "value": "216", "sub": "NBA 40마켓 대조"},
+            {"label": "오늘 스캔", "value": "69마켓", "sub": "142회차 배당 공시분"},
+            {"label": "브리핑 마켓", "value": "221", "sub": "NBA 8마켓 DK 대조"},
         ],
         "sports": [
             {"name": "축구", "n": 62275}, {"name": "야구", "n": 45489},
             {"name": "농구", "n": 17935}, {"name": "배구", "n": 5032},
         ],
         "work": [
-            "141회차 공식 결과 36경기 전수 대조 · 마감분 복기",
+            "141회차 6다리 공식 결과 전수 정산 · 3티켓 미적중 확정",
             "DB 조건부 셀렉션 스캔(리그·마켓·배당구간)",
-            "CLV·수익원 분석: 농구 단폴 +42.68% vs 축구 단폴 -7.50%",
-            "해외(DK) 배당 대조 — 실질 EV 1점 가치 환산 모델",
+            "142회차 아침 3중 검문 — 통과 0건(최고 EV 0.936)",
+            "해외(DK) 대조 — NBA 2경기 + 유럽축구 3경기 라인갭 환산",
         ],
     },
     "settlement": {
@@ -255,7 +352,7 @@ data = {
         "kpis": [
             {"label": "정산", "value": f"{len(settled)}건", "sub": f"{wins}승 {len(settled)-wins}패"},
             {"label": "적중률", "value": f"{wins/len(settled)*100:.1f}%", "sub": f"투입 {tot_stake:,.0f}원"},
-            {"label": "잔여 예치금", "value": f"{BALANCE:,}원", "sub": "2폴 3건 구매 후 · 11/30 충전"},
+            {"label": "잔여 예치금", "value": f"{BALANCE:,}원", "sub": "11/30 충전 10만 원 + 잔여 30원"},
         ],
         "history": list(reversed(history)),
         "waiting": waiting,
@@ -271,7 +368,7 @@ data = {
         "subtitle": "12월 목표 달성률 · 누적 손익 추이",
         "kpis": [
             {"label": "12월 달성률", "value": f"{GOAL_CURRENT/GOAL_TARGET*100:.1f}%", "sub": "목표 100만 원"},
-            {"label": "11월 프리시즌", "value": won(profit), "sub": f"{len(settled)}건 · {profit/tot_stake*100:+.2f}%"},
+            {"label": "11월 프리시즌", "value": won(NOV_PROFIT), "sub": f"{len(NOV_SETTLED)}건 · {(NOV_PROFIT/NOV_STAKE*100 if NOV_STAKE else 0):+.2f}%"},
             {"label": "이번 주", "value": won(week_profit), "sub": "11/23~29 주간"},
         ],
         "goal": {
@@ -280,11 +377,13 @@ data = {
             "current": GOAL_CURRENT,
             "pct": GOAL_CURRENT / GOAL_TARGET * 100,
             "start": "2026-12-01",
-            "dday": "D-1 · 11/30 10만 원 충전",
+            "dday": "D-1 · 11/30 충전 확인 100,030원",
             "caption": "원금 제외 순수익 기준 · 초기 자본 10만 원(최대 20만 원) · 12/1 0시 출발, 매일 13:00 리포트로 갱신",
             "preseason": {
                 "label": "11월 프리시즌 누적",
-                "profit": profit, "n": len(settled), "wins": wins, "roi": profit / tot_stake * 100,
+                "profit": NOV_PROFIT, "n": len(NOV_SETTLED),
+                "wins": sum(1 for r in NOV_SETTLED if r["status"] == "적중"),
+                "roi": (NOV_PROFIT / NOV_STAKE * 100) if NOV_STAKE else 0.0,
                 "week_label": "11/23~29", "week_profit": week_profit,
             },
         },
@@ -300,8 +399,8 @@ data = {
                 f"다폴 {df_['n']}건은 {df_txt}({won(df_['ret']-df_['stake'])}), "
                 f"단폴 {sp_['n']}건은 {sp_['w']}승 {sp_['l']}패({won(sp_['ret']-sp_['stake'])})예요. "
                 f"그중 농구 단폴이 {bk['w']}승 {bk['l']}패 {(bk['ret']-bk['stake'])/bk['stake']*100:+.2f}% — 12월에 반복할 한 줄이 여기 있어요.",
-                "11/30 10만 원이 들어오면 문을 열고, 12월 실행표는 오늘 20:00 기획안으로 확정해서 올릴게요.",
-                "오늘은 여기 소파에서 잠깐 쉬어요. 11월 실수는 휴게실에 두고, 12월 1일 0시에 다시 출발해요. ☕",
+                "11/30 10만 원 충전은 확인됐어요(예치금 100,030원). 12월은 이 잔액으로 바로 출발하고, 오늘 아침 스캔은 3중 검문 통과 0건이라 사지 않았어요.",
+                "11월 19건(9승 10패, -9,870원)은 \"실험·연습\"으로 장부에 남기고, 11/30부터 들어오는 모든 구매는 12월 실전 실적으로 쌓습니다.",
             ],
             "sign": "— 송이",
         },
@@ -313,18 +412,7 @@ data = {
             "12월 목표: 초기 자본 최대 20만원, 원금 제외 순수익 100만원",
         ],
     },
-    "schedule": [
-        {"icon": "⚡", "name": "실시간 시차 갭·부상 레이더", "cycle": "15분마다",
-         "next": "2026-11-29T08:18:13+00:00", "mode": "interval15", "note": "NBA 해외 오즈·부상 대조"},
-        {"icon": "🧾", "name": "141회차 오후 정산 확인", "cycle": "오늘 18:45",
-         "next": "2026-11-29T09:45:00+00:00", "mode": "daily", "note": "WKBL · K리그 단폴 2건"},
-        {"icon": "📋", "name": "12월 운용 기획안 보고", "cycle": "오늘 20:00",
-         "next": "2026-11-29T11:00:00+00:00", "mode": "daily", "note": "19:50 사전 준비"},
-        {"icon": "📥", "name": "회차 데이터 자동 누적", "cycle": "22:30 · 23:30 · 08:15",
-         "next": "2026-11-29T13:30:00+00:00", "mode": "daily", "note": "초기배당 스냅샷"},
-        {"icon": "📊", "name": "누적 성적 리포트", "cycle": "매일 13:00",
-         "next": "2026-11-30T04:00:00+00:00", "mode": "daily", "note": "승률·비용·ROI 정리"},
-    ],
+    "schedule": load_schedule(),
 }
 
 out = os.path.join(BASE, "data.json")
