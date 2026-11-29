@@ -14,6 +14,8 @@ rows = list(csv.DictReader(open(os.path.join(DATA, "pickle_purchase_ledger.csv")
 mine = [r for r in rows if "직접 구매" not in (r.get("notes") or "")]
 settled = [r for r in mine if r["status"] in ("적중", "미적중")]
 pending = [r for r in mine if r["status"] == "대기중"]
+# 정산 미완료 전체(대기중·미정산 등 표기가 달라도) — 월별 대기 집계와 대기 카드에 함께 쓴다
+unsettled = [r for r in mine if r["status"] not in ("적중", "미적중")]
 
 def won(v):
     v = int(round(float(v)))
@@ -42,6 +44,32 @@ for r in settled:
         s = by_sport[SPORT[r["ticket_no"]]]
         s["n"] += 1; s["stake"] += stake; s["ret"] += ret
         s["w" if r["status"] == "적중" else "l"] += 1
+
+# ── 월별 집계 (송이 단독 · 구매일 YYYY-MM 기준) ──
+by_month = {}
+def mslot(key):
+    return by_month.setdefault(key, {"n": 0, "w": 0, "l": 0, "stake": 0.0, "ret": 0.0,
+                                   "pending": 0, "pending_stake": 0.0})
+for r in settled:
+    b = mslot(r["purchase_date"][:7])
+    b["n"] += 1; b["stake"] += float(r["bet_amount"]); b["ret"] += float(r["actual_payout"] or 0)
+    b["w" if r["status"] == "적중" else "l"] += 1
+for r in unsettled:
+    b = mslot(r["purchase_date"][:7])
+    b["pending"] += 1; b["pending_stake"] += float(r["bet_amount"])
+
+monthly = []
+for key in sorted(by_month):
+    b = by_month[key]; y_, m_ = key.split("-")
+    pl = b["ret"] - b["stake"]
+    monthly.append({
+        "month": key, "label": f"{y_}년 {int(m_)}월", "short": f"{int(m_)}월",
+        "n": b["n"], "w": b["w"], "l": b["l"], "pending": b["pending"],
+        "win_rate": (b["w"] / b["n"] * 100) if b["n"] else 0.0,
+        "stake": b["stake"], "ret": b["ret"], "profit": pl,
+        "roi": (pl / b["stake"] * 100) if b["stake"] else 0.0,
+        "pending_stake": b["pending_stake"],
+    })
 
 tot_stake = sum(float(r["bet_amount"]) for r in settled)
 tot_ret = sum(float(r["actual_payout"] or 0) for r in settled)
@@ -78,6 +106,7 @@ for r in settled:
     rnd, desc, odds = LABEL[r["ticket_no"]]
     stake = float(r["bet_amount"]); ret = float(r["actual_payout"] or 0)
     history.append({
+        "month": r["purchase_date"][:7], "date": r["purchase_date"][5:].replace("-", "/"),
         "round": rnd, "sport": SPORT[r["ticket_no"]], "desc": desc, "odds": odds,
         "stake": stake, "win": r["status"] == "적중",
         "result": "적중" if r["status"] == "적중" else "미적중",
@@ -118,25 +147,32 @@ for p in reversed(equity):
 week = [r for r in settled if r["purchase_date"] >= "2026-11-23"]
 week_profit = sum(float(r["actual_payout"] or 0) - float(r["bet_amount"]) for r in week)
 
-# 예치금: 11/29 오후 8,000원 구매 후 90원 → 6619 적중 6,720원 + 6630 적중 8,720원 반영(추정)
-BALANCE = 15530
+# 예치금: 11/29 6619·6630 적중 환급 후 15,530원 → 저녁 2폴 3건(5,500+5,000+5,000=15,500원) 구매 → 잔여 30원
+BALANCE = 30
 
 GOAL_TARGET = 1000000
 GOAL_CURRENT = 0  # 12월 본선 시작 전
 df_ = by_folder["다폴"]; sp_ = by_folder["단폴"]; bk = by_sport["농구"]
 df_txt = "전부 미적중" if df_["w"] == 0 else f"{df_['w']}승 {df_['l']}패"
 
+def wait_brief(s):
+    """픽 요약에서 배당 표기만 덜어낸 짧은 설명."""
+    s = re.sub(r"\s*@[\d.]+", "", s or "").replace("_", " ")
+    return s if len(s) <= 96 else s[:95] + "…"
+
 waiting = []
-for r in pending:
+for r in unsettled:
+    summary = r["picks_summary"] or ""
+    dups = re.findall(r"(?<![\d.])(\d{4})(?![\d.])", summary)
+    no = "+".join(dups[:3]) if dups else summary.split()[0]
+    folds = int(r["folders"] or 1)
     waiting.append({
-        "round": "141회차", "no": r["picks_summary"].split()[0],
-        "desc": ("WKBL BNK 썸-삼성생명 · 핸디 H-1.5 승" if r["picks_summary"].startswith("6619")
-                 else "K리그1 인천-강원 · U/O 2.5 오버"),
-        "odds": f'@{float(r["expected_odds"]):.2f}',
+        "month": r["purchase_date"][:7],
+        "round": f"{r['round_no']}회차", "no": no,
+        "desc": wait_brief(summary),
+        "odds": f'@{float(r["expected_odds"]):,.2f}',
         "stake": float(r["bet_amount"]), "expect": float(r["expected_payout"] or 0),
-        "note": "16:00 경기" if r["picks_summary"].startswith("6619") else "1:4 종료 · 공식 집계 중",
-        "settled_note": ("BNK 84:72 승 → 적중(+6,720원)" if r["picks_summary"].startswith("6619")
-                         else "인천 1:4 강원 · 오버 산술 적중 · 배트맨 공식 확정 대기"),
+        "note": f"{folds}폴더 · {r['purchase_date'][5:].replace('-', '/')} 구매 · 결과 집계 전",
     })
 
 radar_state = json.load(open(os.path.join(
@@ -215,15 +251,19 @@ data = {
     },
     "settlement": {
         "title": "정산실",
-        "subtitle": "송이 단독 장부 · 오늘 정산",
+        "subtitle": "송이 단독 장부 · 월별 실적",
         "kpis": [
             {"label": "정산", "value": f"{len(settled)}건", "sub": f"{wins}승 {len(settled)-wins}패"},
             {"label": "적중률", "value": f"{wins/len(settled)*100:.1f}%", "sub": f"투입 {tot_stake:,.0f}원"},
-            {"label": "잔여 예치금", "value": f"{BALANCE:,}원", "sub": "6619·6630 환급 반영 추정 · 11/30 충전"},
+            {"label": "잔여 예치금", "value": f"{BALANCE:,}원", "sub": "2폴 3건 15,500원 구매 후 · 11/30 충전"},
         ],
         "history": list(reversed(history)),
         "waiting": waiting,
-        "totals": {"stake": tot_stake, "ret": tot_ret, "profit": profit,
+        "monthly": monthly,
+        "totals": {"n": len(settled), "w": wins, "l": len(settled) - wins,
+                   "pending": len(unsettled),
+                   "win_rate": wins / len(settled) * 100 if settled else 0.0,
+                   "stake": tot_stake, "ret": tot_ret, "profit": profit,
                    "roi": profit / tot_stake * 100},
     },
     "lounge": {
