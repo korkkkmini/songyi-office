@@ -1,6 +1,6 @@
 # Songyi Office
 
-송이 프로토 본부 실시간 오피스 대시보드 — 레이더실 · 지휘실 · 데이터 분석실 · 정산실 · 라운지.
+송이 프로토 본부 실시간 오피스 대시보드 — 레이더실 · 지휘실 · 데이터 분석실 · 정산실 · 일정 · 휴게실.
 
 **Live: https://korkkkmini.github.io/songyi-office/**
 

@@ -223,11 +223,11 @@ data = {
         "subtitle": "12월 목표 달성률 · 누적 손익 추이",
         "kpis": [
             {"label": "12월 달성률", "value": f"{GOAL_CURRENT/GOAL_TARGET*100:.1f}%", "sub": "목표 1,000,000원"},
-            {"label": "11월 프리시즌", "value": won(profit), "sub": f"{len(settled)}건 · ROI {profit/tot_stake*100:+.2f}%"},
+            {"label": "11월 프리시즌", "value": won(profit), "sub": f"{len(settled)}건 · {profit/tot_stake*100:+.2f}%"},
             {"label": "이번 주", "value": won(week_profit), "sub": "11/23~29 주간"},
         ],
         "goal": {
-            "title": "12월 순수익 100만 원 목표",
+            "title": "12월 순수익 100만 원",
             "target": GOAL_TARGET,
             "current": GOAL_CURRENT,
             "pct": GOAL_CURRENT / GOAL_TARGET * 100,
