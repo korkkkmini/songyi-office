@@ -118,8 +118,8 @@ for p in reversed(equity):
 week = [r for r in settled if r["purchase_date"] >= "2026-11-23"]
 week_profit = sum(float(r["actual_payout"] or 0) - float(r["bet_amount"]) for r in week)
 
-# 예치금: 11/29 오후 8,000원 구매 후 90원 → 6619 적중 환급 6,720원 반영(추정)
-BALANCE = 6810
+# 예치금: 11/29 오후 8,000원 구매 후 90원 → 6619 적중 6,720원 + 6630 적중 8,720원 반영(추정)
+BALANCE = 15530
 
 GOAL_TARGET = 1000000
 GOAL_CURRENT = 0  # 12월 본선 시작 전
@@ -219,7 +219,7 @@ data = {
         "kpis": [
             {"label": "정산", "value": f"{len(settled)}건", "sub": f"{wins}승 {len(settled)-wins}패"},
             {"label": "적중률", "value": f"{wins/len(settled)*100:.1f}%", "sub": f"투입 {tot_stake:,.0f}원"},
-            {"label": "잔여 예치금", "value": f"{BALANCE:,}원", "sub": "6619 환급 반영 추정 · 11/30 충전"},
+            {"label": "잔여 예치금", "value": f"{BALANCE:,}원", "sub": "6619·6630 환급 반영 추정 · 11/30 충전"},
         ],
         "history": list(reversed(history)),
         "waiting": waiting,
