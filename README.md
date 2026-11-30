@@ -22,4 +22,10 @@ git add -A && git commit -m "Refresh data" && git push
 
 GitHub Pages가 `main` 브랜치 root에서 정적 서빙하며, push 후 30~90초 안에 반영됩니다.
 
+## 예치금 계산
+
+`예치금 = BASE_BALANCE_1130(11/30 충전 직후 실확인 100,030원) − 시즌(11/30~) 집행 합계 + 시즌 적중금 합계`
+
+장부(`../pickle_purchase_ledger.csv`)의 11/30 이후 행을 자동으로 합산하므로, 구매·정산이 장부에 기록되면 `build_data.py` 재실행만으로 잔여 예치금이 맞춰집니다. 재충전할 때만 `build_data.py`의 `BASE_BALANCE_1130` 값을 실제 헤더 예치금으로 고칩니다.
+
 개인정보 없이 프로토 본부 현황·통계·스케줄만 담은 공개 대시보드입니다.
