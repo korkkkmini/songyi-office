@@ -379,7 +379,7 @@ data = {
         "kpis": [
             {"label": "정산", "value": f"{len(settled)}건", "sub": f"{wins}승 {len(settled)-wins}패"},
             {"label": "적중률", "value": f"{wins/len(settled)*100:.1f}%", "sub": f"투입 {tot_stake:,.0f}원"},
-            {"label": "잔여 예치금", "value": BAL_TXT, "sub": f"{DAY1[5:7]}/{DAY1[8:10]} 충전 {BASE_BALANCE_1130:,}원 − 집행 {SEASON_STAKED:,.0f}원 + 적중금 {SEASON_RETURNED:,.0f}원"},
+            {"label": "잔여 예치금", "value": BAL_TXT, "sub": f"{DAY1[5:7]}/{DAY1[8:10]} {DAY1_HIT_TXT} 반영"},
         ],
         "history": list(reversed(history)),
         "waiting": waiting,
