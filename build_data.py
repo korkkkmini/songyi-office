@@ -187,9 +187,29 @@ for p in reversed(equity):
 week = [r for r in settled if r["purchase_date"] >= "2026-11-23"]
 week_profit = sum(float(r["actual_payout"] or 0) - float(r["bet_amount"]) for r in week)
 
-# 예치금: 11/30 10만 원 충전 확인 100,030원 → 11/30 10:15 6846 언더 10,000원 집행 → 잔여 90,030원
-# (재충전 시 이 값을 실제 헤더 예치금으로 갱신할 것)
-BALANCE = 90030
+# ── 예치금 자동 계산 ──
+# 11/30 10만 원 충전 직후 실확인 잔액 100,030원에서 출발해, 시즌 시작(SEASON_START) 이후
+# 모든 구매의 bet_amount를 빼고 정산 완료 행의 actual_payout을 더한다.
+# (재충전할 때는 BASE_BALANCE_1130 값만 실제 헤더 예치금으로 갱신할 것)
+BASE_BALANCE_1130 = 100030
+SEASON_BET = [r for r in mine if (r["purchase_date"] or "") >= SEASON_START]
+SEASON_STAKED = sum(float(r["bet_amount"]) for r in SEASON_BET)                                   # 시즌 집행(대기 포함)
+SEASON_RETURNED = sum(float(r["actual_payout"] or 0) for r in settled
+                      if (r["purchase_date"] or "") >= SEASON_START)                              # 시즌 적중금
+BALANCE = int(round(BASE_BALANCE_1130 - SEASON_STAKED + SEASON_RETURNED))
+BAL_TXT = f"{BALANCE:,}원"
+
+# 11/30 실전 첫날 집행·정산 내역 — 화면 문구에 그대로 반영한다.
+DAY1 = SEASON_START
+DAY1_BETS = [r for r in SEASON_BET if r["purchase_date"] == DAY1]
+DAY1_STAKED = sum(float(r["bet_amount"]) for r in DAY1_BETS)
+DAY1_HITS = [r for r in DAY1_BETS if r["status"] == "적중"]
+def _ticket_no(r):
+    return (r.get("picks_summary") or "").split()[0] if (r.get("picks_summary") or "").strip() else r["ticket_no"]
+DAY1_HIT_TXT = ", ".join(
+    f"{_ticket_no(r)} 적중(+{float(r['actual_payout']):,.0f}원)" for r in DAY1_HITS
+) or "적중 없음"
+DAY1_TXT = f"{DAY1[5:7]}/{DAY1[8:10]} 실전 첫 구매 {DAY1_STAKED:,.0f}원 집행 → {DAY1_HIT_TXT}"
 
 GOAL_TARGET = 1000000
 # 12월 실전 목표 달성률 = 11/30 이후 구매분의 순손익 누적 (11월 실험·연습은 제외)
@@ -303,7 +323,7 @@ data = {
         "folder": [dict(name=k, **block(v)) for k, v in by_folder.items()],
         "sport": [dict(name=k, **block(v)) for k, v in by_sport.items()],
         "stake": tot_stake, "ret": tot_ret, "profit": profit,
-        "next": "11/30 142회차 6846 언더(1.77) 10,000원 집행 · 잔여 90,030원 → 12월 순수익 100만 원 목표",
+        "next": f"{DAY1_TXT} · 잔여 {BAL_TXT} → 12월 순수익 100만 원 목표",
     },
     "radar": {
         "title": "레이더실",
@@ -326,7 +346,7 @@ data = {
             {"tag": "갭", "no": "6829", "game": "포틀랜드 vs 뉴올리언스", "market": "핸디 -8.5",
              "line": "배트맨 -8.5 vs DK -10.5", "gap": "2.0점", "ev": "승 0.937", "why": "양 팀 결장 5명", "hot": False},
         ],
-        "note": "잔여 예치금 90,030원 · 6846 언더(U/O 220.5 @1.77) 10,000원 집행 — 실질 EV 0.95 또는 2.0점 갭 자리만",
+        "note": f"잔여 예치금 {BAL_TXT} · 11/30 {DAY1_HIT_TXT} 반영 — 실질 EV 0.95 또는 2.0점 갭 자리만",
 
     },
     "analysis": {
@@ -357,7 +377,7 @@ data = {
         "kpis": [
             {"label": "정산", "value": f"{len(settled)}건", "sub": f"{wins}승 {len(settled)-wins}패"},
             {"label": "적중률", "value": f"{wins/len(settled)*100:.1f}%", "sub": f"투입 {tot_stake:,.0f}원"},
-            {"label": "잔여 예치금", "value": f"{BALANCE:,}원", "sub": "11/30 충전 10만 원 − 6846 1만 원"},
+            {"label": "잔여 예치금", "value": BAL_TXT, "sub": f"{DAY1[5:7]}/{DAY1[8:10]} 충전 {BASE_BALANCE_1130:,}원 − 집행 {SEASON_STAKED:,.0f}원 + 적중금 {SEASON_RETURNED:,.0f}원"},
         ],
         "history": list(reversed(history)),
         "waiting": waiting,
@@ -382,7 +402,7 @@ data = {
             "current": GOAL_CURRENT,
             "pct": GOAL_CURRENT / GOAL_TARGET * 100,
             "start": "2026-12-01",
-            "dday": "D-1 · 11/30 실전 첫 구매 10,000원 집행(잔여 90,030원)",
+            "dday": f"D-1 · {DAY1_TXT} · 잔여 {BAL_TXT}",
             "caption": "원금 제외 순수익 기준 · 초기 자본 10만 원(최대 20만 원) · 12/1 0시 출발, 매일 13:00 리포트로 갱신",
             "preseason": {
                 "label": "11월 프리시즌 누적",
@@ -404,7 +424,9 @@ data = {
                 f"다폴 {df_['n']}건은 {df_txt}({won(df_['ret']-df_['stake'])}), "
                 f"단폴 {sp_['n']}건은 {sp_['w']}승 {sp_['l']}패({won(sp_['ret']-sp_['stake'])})예요. "
                 f"그중 농구 단폴이 {bk['w']}승 {bk['l']}패 {(bk['ret']-bk['stake'])/bk['stake']*100:+.2f}% — 12월에 반복할 한 줄이 여기 있어요.",
-                "11/30 10만 원 충전(예치금 100,030원 → 90,030원)으로 실전을 시작했어요. 아침 스캔은 통과 0건이었지만, 10:11 레이더가 6846 새크라멘토-미네소타 총점이 DK·BetMGM 220.5→218.5로 2.0점 급락한 걸 잡아 언더 @1.77에 10,000원 들어갔어요(예상적중 17,700원).",
+                f"11/30 10만 원 충전으로 실전을 시작했어요(예치금 {BASE_BALANCE_1130:,}원 → 지금 {BAL_TXT}). "
+                "아침 스캔은 통과 0건이었지만, 10:11 레이더가 6846 새크라멘토-미네소타 총점이 DK·BetMGM 220.5→218.5로 2.0점 급락한 걸 잡아 언더 @1.77에 10,000원 들어갔고, "
+                "결과는 적중 — 적중금 17,700원이 예치금에 들어왔어요.",
                 "11월 19건(9승 10패, -9,870원)은 \"실험·연습\"으로 장부에 남기고, 11/30부터 들어오는 모든 구매는 12월 실전 실적으로 쌓습니다.",
             ],
             "sign": "— 송이",
@@ -428,7 +450,10 @@ print(json.dumps({"settled": len(settled), "wins": wins, "stake": tot_stake, "re
                   "profit": profit, "roi": round(profit/tot_stake*100, 2),
                   "folder": {k: block(v) for k, v in by_folder.items()},
                   "sport": {k: block(v) for k, v in by_sport.items()},
-                  "live_markets": live_markets, "inj_teams": inj_teams}, ensure_ascii=False, indent=1))
+                  "live_markets": live_markets, "inj_teams": inj_teams,
+                  "balance": {"base": BASE_BALANCE_1130, "staked": SEASON_STAKED,
+                              "returned": SEASON_RETURNED, "balance": BALANCE}},
+                 ensure_ascii=False, indent=1))
 print("wrote", out, os.path.getsize(out), "bytes")
 
 # index.html의 오프라인 폴백 블록도 같은 데이터로 갱신
