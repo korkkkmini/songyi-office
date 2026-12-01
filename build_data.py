@@ -398,7 +398,7 @@ data = {
         "subtitle": "15분 무인 시차 갭·부상 감시",
         "kpis": [
             {"label": "감시 마켓", "value": f"{live_markets}개", "sub": f"발매 {len(radar_state['last_odds'])}마켓"},
-            {"label": "포착 신호", "value": "4건", "sub": "갭 2 · EV 2"},
+            {"label": "포착 신호", "value": "4건", "sub": "최근 포착 11/29 스캔분"},
             {"label": "최근 체크", "value": checked_at[11:16], "sub": "KST"},
         ],
         "checked_at": checked_at,
@@ -406,13 +406,13 @@ data = {
         "alerts": [
             {"tag": "갭", "no": "6813", "game": "클리블랜드 vs 마이애미", "market": "핸디 -1.5",
              "line": "배트맨 -1.5 vs DK +1.5", "gap": "3.0점 역전", "ev": "패 1.024",
-             "why": "Evan Mobley · Nae'Qwan Tomlin 결장", "hot": True},
+             "why": "11/29 포착 — Evan Mobley · Nae'Qwan Tomlin 결장", "hot": True},
             {"tag": "EV", "no": "6812", "game": "클리블랜드 vs 마이애미", "market": "일반 승패",
-             "line": "마이애미 승 1.85", "gap": "—", "ev": "패 0.949", "why": "같은 경기 결장 영향", "hot": True},
+             "line": "마이애미 승 1.85", "gap": "—", "ev": "패 0.949", "why": "11/29 포착 — 같은 경기 결장 영향", "hot": True},
             {"tag": "EV", "no": "6820", "game": "뉴욕 vs 애틀랜타", "market": "일반 승패",
-             "line": "애틀랜타 승 2.92", "gap": "—", "ev": "패 0.948", "why": "양 팀 주전 다수 결장", "hot": False},
+             "line": "애틀랜타 승 2.92", "gap": "—", "ev": "패 0.948", "why": "11/29 포착 — 양 팀 주전 다수 결장", "hot": False},
             {"tag": "갭", "no": "6829", "game": "포틀랜드 vs 뉴올리언스", "market": "핸디 -8.5",
-             "line": "배트맨 -8.5 vs DK -10.5", "gap": "2.0점", "ev": "승 0.937", "why": "양 팀 결장 5명", "hot": False},
+             "line": "배트맨 -8.5 vs DK -10.5", "gap": "2.0점", "ev": "승 0.937", "why": "11/29 포착 — 양 팀 결장 5명", "hot": False},
         ],
         "note": f"잔여 예치금 {BAL_TXT} · {LATEST_TXT} — 실질 EV 0.95 또는 2.0점 갭 자리만",
 
