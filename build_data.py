@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """송이 오피스 웹앱 data.json 생성기 — 실제 장부/레이더/스케줄에서 집계."""
-import csv, json, collections, datetime, os, re
+import csv, json, collections, datetime, os, re, glob
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.normpath(os.path.join(BASE, ".."))
@@ -315,7 +315,192 @@ live_markets = sum(1 for v in radar_state["last_odds"].values() if v)
 checked_at = radar_state["checked_at"]
 inj_teams = sum(1 for v in radar_state["last_inj"].values() if v)
 
-db_total = 130731
+# ---------------------------------------------------------------- 레이더실 동적 알림
+# 2026-12-01: 11/29 스캔분(6813·6812·6820·6829)을 코드에 박아두던 구간을 걷어내고
+#   radar.json 의 최근 감지 이력 + 해외 갭 원장(overseas_gap_log.csv) 최신 기록에서 읽는다.
+SNAPS = os.path.join(DATA, "snapshots")
+GAP_LOG = os.path.join(DATA, "overseas_gap_log.csv")
+
+def _csv_rows(path):
+    try:
+        with open(path, encoding="utf-8-sig") as fh:
+            return list(csv.DictReader(fh))
+    except (OSError, UnicodeDecodeError):
+        return []
+
+def _num(v):
+    try:
+        return float(str(v).replace("+", "").replace(",", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+def _brief_game_names():
+    """최신 자동브리핑 표에서 경기번호 -> 경기명 (스냅샷에 없는 당일 늦게 공시된 경기 보완)."""
+    path = os.path.join(DATA, "analysis", "실시간_전경기_자동브리핑.md")
+    out = {}
+    try:
+        lines = open(path, encoding="utf-8").read().splitlines()
+    except OSError:
+        return out
+    for line in lines:
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        m = re.match(r"^(\d{4,5})", cells[0]) if cells else None
+        if not m:
+            continue
+        no = int(m.group(1))
+        for c in cells[1:]:
+            if " vs " in c:
+                game = re.sub(r"\s*\(.*$", "", c).strip()
+                if game and no not in out:
+                    out[no] = {"game": game, "league": ""}
+                break
+    return out
+
+
+def _snapshot_games():
+    """경기번호 -> {game, league} : 스냅샷 CSV + 최신 브리핑 표."""
+    files = sorted((p for p in glob.glob(os.path.join(SNAPS, "*round*.csv"))
+                    if not os.path.basename(p).startswith("_")), key=os.path.getmtime)
+    out = {}
+    for p in files[-3:]:
+        for row in _csv_rows(p):
+            try:
+                no = int(row.get("match_no") or "")
+            except (TypeError, ValueError):
+                continue
+            home, away = row.get("home_team") or "", row.get("away_team") or ""
+            if no not in out and home and away:
+                out[no] = {"game": f"{home} vs {away}", "league": row.get("league") or ""}
+    for no, g in _brief_game_names().items():
+        out.setdefault(no, g)
+    return out
+
+def build_radar_alerts(state, games, limit=6):
+    """① radar.json 최근 24시간 감지 ② overseas_gap_log.csv 최신 포착 — 최신순."""
+    now = datetime.datetime.now(KST)
+    fresh = []
+    for key, ts in (state.get("seen_alerts") or {}).items():
+        try:
+            t = datetime.datetime.fromisoformat(str(ts))
+        except ValueError:
+            continue
+        if (now - t).total_seconds() <= 86400:
+            fresh.append((t, key))
+    fresh.sort(reverse=True)
+    TAG = {"crash": "급락", "drop": "변동", "gap": "갭", "ev": "EV", "inj": "부상", "suo": "U/O"}
+    PRIORITY = {"crash": 0, "suo": 1, "gap": 2, "ev": 3, "inj": 4, "drop": 5}
+    radar_now = []
+    for t, key in sorted(fresh, key=lambda x: (PRIORITY.get(str(x[1]).split(":")[0], 9), -x[0].timestamp())):
+        parts = str(key).split(":")
+        kind = parts[0]
+        if kind not in TAG:
+            continue
+        no = parts[2] if len(parts) > 2 else ""
+        g = games.get(int(no)) if no.isdigit() else None
+        market = ""
+        gap_txt = ""
+        if kind == "crash":
+            market = "오픈 대비 급락" + (f" · {parts[4]}로" if len(parts) > 4 else "")
+        elif kind == "drop":
+            market = "배당 급변" + (f" · {parts[4]}로" if len(parts) > 4 else "")
+        elif kind == "gap":
+            market = f"라인갭 {parts[3]}→{parts[4]}" if len(parts) > 4 else "라인갭"
+            if len(parts) > 4:
+                a, b = _num(parts[3]), _num(parts[4])
+                gap_txt = f"{b - a:+.1f}" if a is not None and b is not None else ""
+        elif kind == "suo":
+            market = "언오버 " + (parts[3] if len(parts) > 3 else "")
+        elif kind == "inj":
+            market = f"{parts[2]} {parts[3]} 결장" if len(parts) > 3 else "결장자"
+        elif kind == "ev":
+            market = "실질 EV" + (f" {parts[3]}" if len(parts) > 3 else "")
+        radar_now.append({"tag": TAG[kind], "no": no,
+                          "game": (g or {}).get("game") or "-",
+                          "market": market, "line": "", "gap": gap_txt, "ev": "—" if not market else "",
+                          "why": f"{t.astimezone(KST).strftime('%m/%d %H:%M')} 레이더 감지",
+                          "hot": kind in ("crash", "suo")})
+
+    log_alerts = []
+    rows = [r for r in _csv_rows(GAP_LOG)
+            if (r.get("match_no") or "").isdigit() and (r.get("round_no") or "").isdigit()
+            and _num(r.get("ev_est")) is not None]
+    for r in reversed(rows):
+        gap, ev = _num(r.get("gap_diff")), _num(r.get("ev_est"))
+        note = (r.get("injury_note") or "").strip()
+        res = (r.get("actual_result") or "").strip()
+        log_alerts.append({
+            "tag": "갭" if (gap is not None and abs(gap) >= 1) else "EV",
+            "no": r["match_no"], "game": (r.get("match_name") or "").strip(),
+            "market": (r.get("market") or "").strip(),
+            "line": f"{r.get('betman_line_or_odds')} vs {r.get('overseas_fair_or_line')}",
+            "gap": f"{gap:+.1f}" if gap is not None else "—",
+            "ev": f"{ev:.3f}" if ev is not None else "—",
+            "why": f"{r.get('date','')[5:]} {res or note[:46]}".strip(),
+            "hot": (ev is not None and ev >= 0.95) or (gap is not None and abs(gap) >= 2),
+        })
+        if len(log_alerts) >= limit:
+            break
+
+    alerts, seen_no = [], set()
+    for a in radar_now[:3] + log_alerts:
+        k = (a["tag"], a["no"])
+        if k in seen_no:
+            continue
+        seen_no.add(k)
+        alerts.append(a)
+    return alerts[:limit]
+
+_RADAR_GAMES = _snapshot_games()
+RADAR_ALERTS = build_radar_alerts(radar_state, _RADAR_GAMES)
+_m = re.search(r"\d{2}/\d{2}", RADAR_ALERTS[0]["why"]) if RADAR_ALERTS else None
+_RADAR_WHY = _m.group(0) if _m else ""
+
+
+def _latest_snapshot_round_markets():
+    """오늘 스캔 마켓 수 = 오늘 가장 늦은 스냅샷 CSV의 행 수·회차."""
+    files = sorted((p for p in glob.glob(os.path.join(SNAPS, "*round*.csv"))
+                    if not os.path.basename(p).startswith("_")), key=os.path.getmtime)
+    best, best_ts = (0, ""), ""
+    for p in files[-4:]:
+        rows = _csv_rows(p)
+        if not rows:
+            continue
+        ts = rows[0].get("snapshot_time") or ""
+        if ts >= best_ts:
+            rnd = next((r.get("round_no") for r in rows if r.get("round_no")), "")
+            cand = (len(rows), rnd)
+            if ts > best_ts or cand[0] > best[0]:   # 같은 시각이면 더 많이 담은 스냅샷을 쓴다
+                best = cand
+            best_ts = ts
+    return best
+
+
+def _brief_markets():
+    """최신 자동브리핑 제목의 발매중 마켓 수·시각."""
+    path = os.path.join(DATA, "analysis", "실시간_전경기_자동브리핑.md")
+    try:
+        head = open(path, encoding="utf-8").readline()
+    except OSError:
+        return 0, ""
+    m = re.search(r"(\d{2}:\d{2}) KST · (\d+)회차 발매중 (\d+)마켓", head)
+    if not m:
+        return 0, ""
+    return int(m.group(3)), f"{m.group(1)} · {m.group(2)}회차"
+
+
+def _db_rows():
+    try:
+        with open(os.path.join(DATA, "betman_proto_full_2024_2026.csv"), encoding="utf-8-sig") as fh:
+            return max(0, sum(1 for _ in fh) - 1)
+    except OSError:
+        return 130731
+
+
+db_total = _db_rows()
+_SCAN_N, _SCAN_RND = _latest_snapshot_round_markets()
+_BRIEF_N, _BRIEF_AT = _brief_markets()
 now = datetime.datetime.now(KST).replace(microsecond=0)
 def _cycle_text(fm):
     """action.md 프런트매터의 schedule 을 사람이 읽는 주기 문구로."""
@@ -398,22 +583,12 @@ data = {
         "subtitle": "15분 무인 시차 갭·부상 감시",
         "kpis": [
             {"label": "감시 마켓", "value": f"{live_markets}개", "sub": f"발매 {len(radar_state['last_odds'])}마켓"},
-            {"label": "포착 신호", "value": "4건", "sub": "최근 포착 11/29 스캔분"},
+            {"label": "포착 신호", "value": f"{len(RADAR_ALERTS)}건", "sub": f"최근 {_RADAR_WHY} 스캔분" if _RADAR_WHY else "radar.json·해외갭 원장"},
             {"label": "최근 체크", "value": checked_at[11:16], "sub": "KST"},
         ],
         "checked_at": checked_at,
         "inj_teams": inj_teams,
-        "alerts": [
-            {"tag": "갭", "no": "6813", "game": "클리블랜드 vs 마이애미", "market": "핸디 -1.5",
-             "line": "배트맨 -1.5 vs DK +1.5", "gap": "3.0점 역전", "ev": "패 1.024",
-             "why": "11/29 포착 — Evan Mobley · Nae'Qwan Tomlin 결장", "hot": True},
-            {"tag": "EV", "no": "6812", "game": "클리블랜드 vs 마이애미", "market": "일반 승패",
-             "line": "마이애미 승 1.85", "gap": "—", "ev": "패 0.949", "why": "11/29 포착 — 같은 경기 결장 영향", "hot": True},
-            {"tag": "EV", "no": "6820", "game": "뉴욕 vs 애틀랜타", "market": "일반 승패",
-             "line": "애틀랜타 승 2.92", "gap": "—", "ev": "패 0.948", "why": "11/29 포착 — 양 팀 주전 다수 결장", "hot": False},
-            {"tag": "갭", "no": "6829", "game": "포틀랜드 vs 뉴올리언스", "market": "핸디 -8.5",
-             "line": "배트맨 -8.5 vs DK -10.5", "gap": "2.0점", "ev": "승 0.937", "why": "11/29 포착 — 양 팀 결장 5명", "hot": False},
-        ],
+        "alerts": RADAR_ALERTS,
         "note": f"잔여 예치금 {BAL_TXT} · {LATEST_TXT} — 실질 EV 0.95 또는 2.0점 갭 자리만",
 
     },
@@ -422,8 +597,8 @@ data = {
         "subtitle": "2024~2026 국내배당 13만 건",
         "kpis": [
             {"label": "누적 경기", "value": f"{db_total:,}", "sub": "2024~2026"},
-            {"label": "오늘 스캔", "value": "69마켓", "sub": "142회차 배당 공시분"},
-            {"label": "브리핑 마켓", "value": "221", "sub": "NBA 8마켓 DK 대조"},
+            {"label": "오늘 스캔", "value": f"{_SCAN_N}마켓", "sub": f"{_SCAN_RND}회차 배당 공시분" if _SCAN_RND else "최신 스냅샷"},
+            {"label": "브리핑 마켓", "value": f"{_BRIEF_N}", "sub": f"{_BRIEF_AT} 자동브리핑" if _BRIEF_AT else "자동브리핑"},
         ],
         "sports": [
             {"name": "축구", "n": 62275}, {"name": "야구", "n": 45489},
