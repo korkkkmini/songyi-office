@@ -13,6 +13,10 @@
 | `office.png` / `office.webp` | 3D 오피스 맵 (webp 우선, png 폴백) |
 | `build_data.py` | 장부 · 레이더 상태 · 스케줄에서 `data.json` 재생성 + 내장 폴백 동기화 |
 
+## 화면 구성 메모
+
+- **결과 대기 카드** (`#waitCard`): 오피스 탭에서 상단 가동 상태 카드와 3D 오피스 맵 사이에 놓인다. `data.json`의 `settlement.waiting`이 1건 이상일 때만 나타나고 0건이면 DOM에서 숨김(`.hide`). 항목은 `waiting[]`의 `round`·`fold_label`(예: 142회차 · 2폴), `short`(예: `6914 휴스턴 U223.5 · 6922 밀워키 O226.5`), `date`·`bought`(구매 시각), `stake`·`odds_value`·`expect`로 그린다. `short`는 `build_data.py`의 `short_picks()`가 `picks_summary`를 다리별로 줄여 만든다.
+
 ## 데이터 갱신
 
 ```

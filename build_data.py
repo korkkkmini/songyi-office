@@ -212,6 +212,8 @@ DAY1_HIT_TXT = ", ".join(
     f"{_ticket_no(r)} 적중(+{float(r['actual_payout']):,.0f}원)" for r in DAY1_HITS
 ) or "적중 없음"
 DAY1_TXT = f"{DAY1[5:7]}/{DAY1[8:10]} 실전 첫 구매 {DAY1_STAKED:,.0f}원 집행 → {DAY1_HIT_TXT}"
+PEND_TXT = (f" · 대기 {len(pending)}건 {plain(sum(float(r['bet_amount']) for r in pending))}"
+            if pending else "")
 
 GOAL_TARGET = 1000000
 # 12월 실전 목표 달성률 = 11/30 이후 구매분의 순손익 누적 (11월 실험·연습은 제외)
@@ -228,17 +230,58 @@ def wait_brief(s):
     s = re.sub(r"\s*@[\d.]+", "", s or "").replace("_", " ")
     return s if len(s) <= 96 else s[:95] + "…"
 
+def short_leg(leg):
+    """한 다리(경기)를 '번호 팀 마켓' 세 토막으로 줄인다 — 오피스 대기 카드용.
+    예) '6914 휴스턴 로케츠-LA 레이커스(U/O 223.5 언더 @1.75)' → '6914 휴스턴 U223.5'
+    """
+    leg = re.sub(r"\s*@[\d.]+", "", leg or "").strip()
+    m = re.match(r"(\d{4})\s+(.+)", leg)
+    if not m:
+        return leg[:26]
+    no, rest = m.group(1), m.group(2)
+    team_part = rest.split("(")[0].split("（")[0].strip()
+    team = re.split(r"[-_]", team_part)[0].strip().split()[0] if team_part.strip() else ""
+    inner = ""
+    mm = re.search(r"[\(\（](.+?)[\)\）]", rest)
+    if mm:
+        inner = re.sub(r"\s*@[\d.]+", "", mm.group(1)).strip()
+    market = ""
+    if inner:
+        uo = re.search(r"(\d+(?:\.\d+)?)\s*(언더|오버)", inner)
+        hd = re.search(r"H\s*([+-]?\d+(?:\.\d+)?)", inner)
+        if uo:
+            market = ("U" if uo.group(2) == "언더" else "O") + uo.group(1)
+        elif hd:
+            side = "패" if "패" in inner else ("승" if "승" in inner else "")
+            market = f"H{hd.group(1)}" + (f" {side}" if side else "")
+        elif "승패" in inner:
+            market = "승패 " + (inner.split("=")[-1].strip() if "=" in inner else "")
+        else:
+            market = re.sub(r"\s+", " ", inner)[:12]
+    return " ".join(x for x in (no, team, market) if x).strip()
+
+def short_picks(summary):
+    """다폴이면 다리별 요약을 ' · '로 잇는다."""
+    legs = [x for x in re.split(r"\s*[×xX]\s*", summary or "") if x.strip()]
+    return " · ".join(short_leg(x) for x in legs) if legs else ""
+
 waiting = []
 for r in unsettled:
     summary = r["picks_summary"] or ""
     dups = re.findall(r"(?<![\d.])(\d{4})(?![\d.])", summary)
     no = "+".join(dups[:3]) if dups else summary.split()[0]
     folds = int(r["folders"] or 1)
+    bought = re.search(r"구매\s*(\d{2}:\d{2})", r.get("notes") or "")
     waiting.append({
         "month": season_month(r["purchase_date"]),
         "round": f"{r['round_no']}회차", "no": no,
+        "fold": folds, "fold_label": "단폴" if folds == 1 else f"{folds}폴",
+        "short": short_picks(summary),
         "desc": wait_brief(summary),
         "odds": f'@{float(r["expected_odds"]):,.2f}',
+        "odds_value": float(r["expected_odds"] or 0),
+        "date": r["purchase_date"][5:].replace("-", "/"),
+        "bought": bought.group(1) if bought else "",
         "stake": float(r["bet_amount"]), "expect": float(r["expected_payout"] or 0),
         "note": f"{folds}폴더 · {r['purchase_date'][5:].replace('-', '/')} 구매 · 결과 집계 전",
     })
@@ -325,7 +368,7 @@ data = {
         "folder": [dict(name=k, **block(v)) for k, v in by_folder.items()],
         "sport": [dict(name=k, **block(v)) for k, v in by_sport.items()],
         "stake": tot_stake, "ret": tot_ret, "profit": profit,
-        "next": f"{DAY1_TXT} · 잔여 {BAL_TXT} → 12월 순수익 100만 원 목표",
+        "next": f"{DAY1_TXT}{PEND_TXT} · 잔여 {BAL_TXT} → 12월 순수익 100만 원 목표",
     },
     "radar": {
         "title": "레이더실",
