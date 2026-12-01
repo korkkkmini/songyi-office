@@ -187,9 +187,13 @@ for p in reversed(equity):
     else:
         break
 
-# 11/23~29 구매분 주간 손익
-week = [r for r in settled if r["purchase_date"] >= "2026-11-23"]
+# 최근 7일 구매분 주간 손익 (기준일 = 가장 최근 구매일)
+import datetime as _dt
+_LAST = max((r["purchase_date"] for r in settled if r["purchase_date"]), default="2026-11-30")
+_W0 = (_dt.date.fromisoformat(_LAST) - _dt.timedelta(days=6)).isoformat()
+week = [r for r in settled if _W0 <= r["purchase_date"] <= _LAST]
 week_profit = sum(float(r["actual_payout"] or 0) - float(r["bet_amount"]) for r in week)
+WEEK_LABEL = f"{_W0[5:7]}/{_W0[8:10]}~{_LAST[5:7]}/{_LAST[8:10]}"
 
 # ── 예치금 자동 계산 ──
 # 11/30 10만 원 충전 직후 실확인 잔액 100,030원에서 출발해, 시즌 시작(SEASON_START) 이후
@@ -209,6 +213,12 @@ DAY1_BETS = [r for r in SEASON_BET if r["purchase_date"] == DAY1]
 DAY1_STAKED = sum(float(r["bet_amount"]) for r in DAY1_BETS)
 DAY1_HITS = [r for r in DAY1_BETS if r["status"] == "적중"]
 def _ticket_no(r):
+    """한경기면 경기번호, 다폴이면 '2폴'처럼 폴더 수로 표기."""
+    try:
+        if int(float(r.get("folders") or 1)) > 1:
+            return f"{int(float(r['folders']))}폴"
+    except Exception:
+        pass
     return (r.get("picks_summary") or "").split()[0] if (r.get("picks_summary") or "").strip() else r["ticket_no"]
 DAY1_HIT_TXT = ", ".join(
     f"{_ticket_no(r)} 적중(+{float(r['actual_payout']):,.0f}원)" for r in DAY1_HITS
@@ -404,7 +414,7 @@ data = {
             {"tag": "갭", "no": "6829", "game": "포틀랜드 vs 뉴올리언스", "market": "핸디 -8.5",
              "line": "배트맨 -8.5 vs DK -10.5", "gap": "2.0점", "ev": "승 0.937", "why": "양 팀 결장 5명", "hot": False},
         ],
-        "note": f"잔여 예치금 {BAL_TXT} · 11/30 {DAY1_HIT_TXT} 반영 — 실질 EV 0.95 또는 2.0점 갭 자리만",
+        "note": f"잔여 예치금 {BAL_TXT} · {LATEST_TXT} — 실질 EV 0.95 또는 2.0점 갭 자리만",
 
     },
     "analysis": {
@@ -435,7 +445,7 @@ data = {
         "kpis": [
             {"label": "정산", "value": f"{len(settled)}건", "sub": f"{wins}승 {len(settled)-wins}패"},
             {"label": "적중률", "value": f"{wins/len(settled)*100:.1f}%", "sub": f"투입 {tot_stake:,.0f}원"},
-            {"label": "잔여 예치금", "value": BAL_TXT, "sub": f"{DAY1[5:7]}/{DAY1[8:10]} {DAY1_HIT_TXT} 반영"},
+            {"label": "잔여 예치금", "value": BAL_TXT, "sub": f"{LATEST_DAY[5:7]}/{LATEST_DAY[8:10]} {LATEST_HIT_TXT[:28]} 반영"},
         ],
         "history": list(reversed(history)),
         "waiting": waiting,
@@ -452,7 +462,7 @@ data = {
         "kpis": [
             {"label": "12월 달성률", "value": f"{GOAL_CURRENT/GOAL_TARGET*100:.1f}%", "sub": "목표 100만 원"},
             {"label": "11월 프리시즌", "value": won(NOV_PROFIT), "sub": f"{len(NOV_SETTLED)}건 · {(NOV_PROFIT/NOV_STAKE*100 if NOV_STAKE else 0):+.2f}%"},
-            {"label": "이번 주", "value": won(week_profit), "sub": "11/23~29 주간"},
+            {"label": "최근 7일", "value": won(week_profit), "sub": f"{WEEK_LABEL} 주간"},
         ],
         "goal": {
             "title": "12월 순수익 100만 원",
@@ -467,7 +477,7 @@ data = {
                 "profit": NOV_PROFIT, "n": len(NOV_SETTLED),
                 "wins": sum(1 for r in NOV_SETTLED if r["status"] == "적중"),
                 "roi": (NOV_PROFIT / NOV_STAKE * 100) if NOV_STAKE else 0.0,
-                "week_label": "11/23~29", "week_profit": week_profit,
+                "week_label": WEEK_LABEL, "week_profit": week_profit,
             },
         },
         "equity_curve": equity,
