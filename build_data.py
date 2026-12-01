@@ -33,6 +33,7 @@ SPORT = {
     "F212-81D4-7769-D440": "농구", "EA1A-8DD3-9701-D330": "농구",
     "CA12-EEB1-D769-DE60": "농구", "CA1A-EEB1-D769-D0C0": "축구",
     "C203-36CE-1751-D8D0": "농구",  # 11/30 142회차 6846 새크라멘토-미네소타 (NBA)
+    "E21B-8664-7641-D5C0": "농구",  # 12/01 142회차 2폴 6914 휴스턴-레이커스 + 6922 밀워키-샌안토니오 (NBA)
 }
 by_sport = collections.defaultdict(lambda: {"n": 0, "w": 0, "l": 0, "stake": 0.0, "ret": 0.0})
 
@@ -129,6 +130,7 @@ LABEL = {
     "B213-0584-F731-DB10": ("141회차", "2폴 · 카타르 H+19.5 패 + 오세르 U2.5", "@3.75"),
     "CA1B-03E5-5659-D030": ("141회차", "2폴 · 레바논-중국 패 + 툴루즈 O2.5", "@4.03"),
     "C203-36CE-1751-D8D0": ("142회차", "6846 NBA 새크라멘토-미네소타 언더 220.5", "@1.77"),
+    "E21B-8664-7641-D5C0": ("142회차", "2폴 · 휴스턴 U223.5 + 밀워키 O226.5 (NBA)", "@3.06"),
 }
 
 def label_of(r):
@@ -212,6 +214,17 @@ DAY1_HIT_TXT = ", ".join(
     f"{_ticket_no(r)} 적중(+{float(r['actual_payout']):,.0f}원)" for r in DAY1_HITS
 ) or "적중 없음"
 DAY1_TXT = f"{DAY1[5:7]}/{DAY1[8:10]} 실전 첫 구매 {DAY1_STAKED:,.0f}원 집행 → {DAY1_HIT_TXT}"
+
+# 가장 최근 구매일(오늘) 집행·정산 내역 — 매일 갱신되는 지휘실·휴게실 문구
+LATEST_DAY = max((r["purchase_date"] for r in mine if r["purchase_date"]), default=DAY1)
+LATEST_BETS = [r for r in SEASON_BET if r["purchase_date"] == LATEST_DAY]
+LATEST_STAKED = sum(float(r["bet_amount"]) for r in LATEST_BETS)
+LATEST_HITS = [r for r in LATEST_BETS if r["status"] == "적중"]
+LATEST_PENDING = [r for r in LATEST_BETS if r["status"] == "대기중"]
+LATEST_HIT_TXT = ", ".join(
+    f"{_ticket_no(r)} 적중(+{float(r['actual_payout']):,.0f}원)" for r in LATEST_HITS
+) or (f"{len(LATEST_PENDING)}건 결과 대기" if LATEST_PENDING else "적중 없음")
+LATEST_TXT = f"{LATEST_DAY[5:7]}/{LATEST_DAY[8:10]} {len(LATEST_BETS)}건 {LATEST_STAKED:,.0f}원 집행 → {LATEST_HIT_TXT}"
 PEND_TXT = (f" · 대기 {len(pending)}건 {plain(sum(float(r['bet_amount']) for r in pending))}"
             if pending else "")
 
@@ -368,7 +381,7 @@ data = {
         "folder": [dict(name=k, **block(v)) for k, v in by_folder.items()],
         "sport": [dict(name=k, **block(v)) for k, v in by_sport.items()],
         "stake": tot_stake, "ret": tot_ret, "profit": profit,
-        "next": f"{DAY1_TXT}{PEND_TXT} · 잔여 {BAL_TXT} → 12월 순수익 100만 원 목표",
+        "next": f"{LATEST_TXT}{PEND_TXT} · 잔여 {BAL_TXT} → 12월 순수익 100만 원 목표",
     },
     "radar": {
         "title": "레이더실",
@@ -447,7 +460,7 @@ data = {
             "current": GOAL_CURRENT,
             "pct": GOAL_CURRENT / GOAL_TARGET * 100,
             "start": "2026-12-01",
-            "dday": f"D-1 · {DAY1_TXT} · 잔여 {BAL_TXT}",
+            "dday": f"12월 실전 누적 {len(SEASON_BET)}건 집행 · {LATEST_TXT} · 잔여 {BAL_TXT}",
             "caption": "원금 제외 순수익 기준 · 초기 자본 10만 원(최대 20만 원) · 12/1 0시 출발, 매일 13:00 리포트로 갱신",
             "preseason": {
                 "label": "11월 프리시즌 누적",
