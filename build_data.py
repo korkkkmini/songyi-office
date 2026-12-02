@@ -54,6 +54,20 @@ def agg(rs):
 season = agg(dec_settled)
 nov = agg(nov_settled)
 
+# 2026-12-02 장부 개편: 11월 개별 행은 메인 장부에서 제거했으므로 요약 JSON만 참조한다.
+if not nov_settled:
+    try:
+        _novj = json.load(open(os.path.join(DATA, "11월_테스트기간_요약.json"), encoding="utf-8"))
+        _s = _novj["settled"]
+        nov = {
+            "n": int(_s["n"]), "w": int(_s["w"]), "l": int(_s["l"]),
+            "win_rate": round(_s["w"] / _s["n"] * 100, 1) if _s["n"] else 0.0,
+            "stake": float(_s["stake"]), "ret": float(_s["ret"]),
+            "profit": float(_s["profit"]), "roi": float(_s["roi"]),
+        }
+    except Exception as _e:
+        print("WARN: 11월 요약 로드 실패", _e)
+
 # 예치금 — 실전 시작 잔액에서 시즌 집행액을 빼고 적중금을 더한다.
 SEASON_STAKED = sum(float(r["bet_amount"]) for r in dec_bets)
 SEASON_RETURNED = sum(float(r["actual_payout"] or 0) for r in dec_settled)
