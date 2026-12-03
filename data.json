@@ -1,12 +1,12 @@
 {
   "meta": {
-    "generated_at": "2026-12-03T10:41:19+09:00",
-    "generated_label": "12월 03일 10:41",
+    "generated_at": "2026-12-03T11:33:58+09:00",
+    "generated_label": "12월 03일 11:33",
     "office": "송이 프로토 본부",
     "round": "143회차",
     "level": "Lv.3 송이",
     "parts": 4,
-    "balance": 103730,
+    "balance": 83730,
     "season_start": "2026-11-30"
   },
   "command": {
@@ -27,10 +27,10 @@
       "current": 13700.0,
       "pct": 1.4
     },
-    "balance": 103730,
+    "balance": 83730,
     "pending": {
-      "n": 1,
-      "stake": 10000.0
+      "n": 2,
+      "stake": 30000.0
     },
     "latest": {
       "date": "12/02",
@@ -83,16 +83,16 @@
   "radar": {
     "title": "레이더실",
     "subtitle": "실시간 시장 감시",
-    "updated": "10:33",
+    "updated": "11:33",
     "kpis": [
       {
         "label": "감시 마켓",
-        "value": "96",
+        "value": "92",
         "unit": "개"
       },
       {
         "label": "최근 체크",
-        "value": "10:33",
+        "value": "11:33",
         "unit": "KST"
       },
       {
@@ -148,12 +148,12 @@
     "kpis": [
       {
         "label": "감시 마켓",
-        "value": "96",
+        "value": "92",
         "unit": "개"
       },
       {
         "label": "최근 업데이트",
-        "value": "10:39",
+        "value": "11:19",
         "unit": "KST"
       },
       {
@@ -227,10 +227,10 @@
       "profit": 13700.0,
       "roi": 39.1
     },
-    "balance": 103730,
+    "balance": 83730,
     "pending": {
-      "n": 1,
-      "stake": 10000.0
+      "n": 2,
+      "stake": 30000.0
     },
     "history": [
       {
@@ -331,7 +331,7 @@
       "icon": "📡",
       "name": "실시간 시장 감시",
       "cycle": "15분마다",
-      "next": "2026-12-03T01:48:25.621977Z"
+      "next": "2026-12-03T02:48:25.621977Z"
     },
     {
       "icon": "📊",
