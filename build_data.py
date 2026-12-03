@@ -276,7 +276,20 @@ data = {
         "goal": {"target": GOAL_TARGET, "current": season["profit"],
                  "pct": round(season["profit"] / GOAL_TARGET * 100, 1)},
         "balance": BALANCE,
-        "pending": {"n": len(unsettled), "stake": pending_stake},
+        "pending": {
+            "n": len(unsettled),
+            "stake": pending_stake,
+            "items": [
+                {
+                    "round": label_of(r)[0],
+                    "desc": label_of(r)[1],
+                    "odds": label_of(r)[2],
+                    "stake": float(r["bet_amount"]),
+                    "exp": float(r["expected_payout"] or round(float(r["bet_amount"]) * float(r["total_odds"] or 1))),
+                }
+                for r in reversed(unsettled)
+            ],
+        },
         "latest": latest,
         "folder": folder_rows,
         "sport": sport_rows,
@@ -319,7 +332,20 @@ data = {
         "subtitle": "12월 실전 정산",
         "season": season,
         "balance": BALANCE,
-        "pending": {"n": len(unsettled), "stake": pending_stake},
+        "pending": {
+            "n": len(unsettled),
+            "stake": pending_stake,
+            "items": [
+                {
+                    "round": label_of(r)[0],
+                    "desc": label_of(r)[1],
+                    "odds": label_of(r)[2],
+                    "stake": float(r["bet_amount"]),
+                    "exp": float(r["expected_payout"] or round(float(r["bet_amount"]) * float(r["total_odds"] or 1))),
+                }
+                for r in reversed(unsettled)
+            ],
+        },
         "history": history_dec,
         "preseason": {
             "label": "11월 프리시즌 테스트",
