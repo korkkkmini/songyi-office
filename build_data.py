@@ -122,6 +122,26 @@ def label_of(r):
         odds = "-"
     return (f"{r['round_no']}회차", desc[:52], odds)
 
+BASKET_WORDS = ("NBA", "WKBL", "KBL", "FIBA", "농구", "애틀랜타", "보스턴", "브루클린", "샬럿", "시카고",
+                "클리블랜드", "댈러스", "덴버", "디트로이트", "골든스테이트", "GSW", "휴스턴", "인디애나", "클리퍼스",
+                "레이커스", "멤피스", "마이애미", "밀워키", "미네소타", "뉴올리언스", "뉴욕", "OKC", "올랜도",
+                "필라델피아", "피닉스", "포틀랜드", "새크라멘토", "샌안토니오", "토론토", "유타", "워싱턴", "매직")
+VOLLEY_WORDS = ("배구", "V리그", "대한항공", "현대캐피탈", "삼성화재", "한국전력", "KB손해보험", "OK금융",
+                "우리카드", "흥국생명", "현대건설", "정관장", "도로공사", "IBK", "페퍼", "GS칼텍스")
+
+
+def sport_of(r):
+    """티켓 종목 판정 — 명시 매핑 우선, 없으면 픽 요약의 팀·리그 키워드로 판정."""
+    if r["ticket_no"] in SPORT:
+        return SPORT[r["ticket_no"]]
+    s = r.get("picks_summary") or ""
+    if any(k in s for k in BASKET_WORDS):
+        return "농구"
+    if any(k in s for k in VOLLEY_WORDS):
+        return "배구"
+    return "축구"
+
+
 def row(r):
     rnd, desc, odds = label_of(r)
     stake = float(r["bet_amount"])
@@ -129,7 +149,7 @@ def row(r):
     return {
         "date": r["purchase_date"][5:].replace("-", "/"),
         "round": rnd,
-        "sport": SPORT.get(r["ticket_no"], "농구" if "NBA" in (r.get("picks_summary") or "") else "축구"),
+        "sport": sport_of(r),
         "desc": desc,
         "odds": odds,
         "stake": stake,
