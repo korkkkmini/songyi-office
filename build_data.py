@@ -180,15 +180,22 @@ live_markets = sum(1 for v in (radar_state.get("last_odds") or {}).values() if v
 open_markets = len(radar_state.get("last_odds") or {})
 
 def brief_head():
+    """브리핑 첫 줄에서 (마켓 수, 관측시각, 회차)를 읽는다. 없으면 (0, "", 0)."""
     path = os.path.join(DATA, "analysis", "실시간_전경기_자동브리핑.md")
     try:
         head = open(path, encoding="utf-8").readline()
     except OSError:
-        return 0, ""
+        return 0, "", 0
     m = re.search(r"(\d{2}:\d{2}) KST · (\d+)회차 발매중 (\d+)마켓", head)
-    return (int(m.group(3)), m.group(1)) if m else (0, "")
+    if not m:
+        return 0, "", 0
+    return int(m.group(3)), m.group(1), int(m.group(2))
 
-BRIEF_N, BRIEF_AT = brief_head()
+BRIEF_N, BRIEF_AT, BRIEF_RND = brief_head()
+# 2026-12-04 감사: 헤더 회차가 "143회차"로 하드코딩돼 있어 오늘(144회차) 화면에도 전 회차가 박혀 있었다.
+#   브리핑 헤더 회차 → 장부 최신 회차 순으로 계산한다.
+LEDGER_MAX_ROUND = max((int(r["round_no"]) for r in mine if str(r.get("round_no") or "").isdigit()), default=0)
+CUR_ROUND = max(BRIEF_RND, LEDGER_MAX_ROUND) or 0
 monitor_markets = BRIEF_N or live_markets or open_markets
 
 now = datetime.datetime.now(KST).replace(microsecond=0)
@@ -283,7 +290,7 @@ data = {
         "generated_at": now.isoformat(),
         "generated_label": now.strftime("%m월 %d일 %H:%M"),
         "office": "송이 프로토 본부",
-        "round": "143회차",
+        "round": f"{CUR_ROUND}회차" if CUR_ROUND else "-",
         "level": "Lv.3 송이",
         "parts": 4,
         "balance": BALANCE,
