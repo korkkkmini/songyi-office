@@ -220,10 +220,50 @@ def clean_schedule_item(raw_title):
 
 def cycle_text(fm):
     m_int = re.search(r"every:\s*'?(\d+[mh])", fm)
-    times = re.findall(r"at:\s*'?\"?(\d{2}:\d{2})", fm)
+    times = list(dict.fromkeys(re.findall(r"at:\s*'?\"?(\d{2}:\d{2})", fm)))
     if "interval" in fm and m_int:
         return m_int.group(1).replace("m", "분").replace("h", "시간") + "마다"
     if times:
+        # 2026-12-04: 주간(weekly) 스케줄의 요일 묶음을 사람이 읽는 문장으로 — 종전에는
+        #   `매일 18:00 · 13:00 · 15:00 · 18:00` 처럼 같은 시각이 중복돼 보였다.
+        days = None
+        try:
+            import yaml
+            head = fm.strip()
+            parsed = yaml.safe_load(head) or {}
+            sched = parsed.get("schedule") if isinstance(parsed, dict) else None
+            if isinstance(sched, list) and any(isinstance(x, dict) and x.get("weekday") for x in sched):
+                week = {"mon", "tue", "wed", "thu", "fri"}
+                end = {"sat", "sun"}
+                groups = []
+                for item in sched:
+                    if not isinstance(item, dict):
+                        continue
+                    wd = item.get("weekday")
+                    wd = wd if isinstance(wd, list) else ([wd] if wd else [])
+                    wd = {str(x).strip()[:3].lower() for x in wd}
+                    at = str(item.get("at") or "").strip()
+                    if not at:
+                        continue
+                    if wd == week:
+                        tag = "평일"
+                    elif wd == end:
+                        tag = "주말"
+                    elif wd >= {"mon", "tue", "wed", "thu", "fri", "sat", "sun"}:
+                        tag = "매일"
+                    else:
+                        tag = "요일별"
+                    if groups and groups[-1][0] == tag:
+                        if at not in groups[-1][1]:
+                            groups[-1][1].append(at)
+                    else:
+                        groups.append((tag, [at]))
+                if groups:
+                    days = " · ".join(f"{tag} {' · '.join(ats)}" for tag, ats in groups)
+        except Exception:
+            days = None
+        if days:
+            return days
         return "매일 " + " · ".join(times)
     return "정기"
 
@@ -354,7 +394,7 @@ data = {
             {"label": "감시 상태", "value": "정상", "unit": "가동 중"},
         ],
         "status": [
-            {"title": "실시간 시황 분석 중", "desc": "해외·국내 배당 흐름을 15분마다 확인", "state": "가동 중"},
+            {"title": "실시간 시황 분석 중", "desc": "해외·국내 배당 흐름을 5분마다 확인(야간 15분)", "state": "가동 중"},
             {"title": "해외-국내 시차 분석", "desc": "시장 반응 차이를 정밀 비교", "state": "가동 중"},
             {"title": "AI 정밀 검증", "desc": "기준을 통과한 자리만 집행 대상", "state": "정상"},
         ],
