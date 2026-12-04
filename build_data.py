@@ -285,6 +285,29 @@ sport_rows = [dict(name=k, **agg(v)) for k, v in by_sport.items()]
 
 latest = history_dec[0] if history_dec else None
 
+
+# ─────────────────────────────────────────── 휴게실 '송이의 한마디' (2026-12-04 동적 생성)
+#   종전에는 12/02 2폴 복기 문구가 하드코딩돼 장부가 바뀌어도 그대로 남았다.
+#   이제 최근 정산 1건·누적 성적·대기 건수·현재 날짜만으로 매 빌드 새로 쓴다(없는 사실은 만들지 않는다).
+def lounge_message() -> list:
+    body = []
+    if season["n"]:
+        body.append(f"{now.month}월 {now.day}일 기준, 12월 실전 {season['n']}전 {season['w']}승 {season['l']}패"
+                    f" · 순수익 {won(season['profit'])} (ROI {season['roi']:+.1f}%)이에요.")
+    else:
+        body.append(f"{now.month}월 {now.day}일 기준, 12월 실전은 아직 정산된 티켓이 없어요.")
+    if latest:
+        result = "적중" if latest["win"] else "미적중"
+        body.append(f"최근 정산은 {latest['date']} {latest['round']} '{latest['desc']}' {latest['odds']}"
+                    f" — {result}, 순수익 {won(latest['profit'])}이에요.")
+    if unsettled:
+        body.append(f"지금 정산 대기 {len(unsettled)}건 · 집행 {num(pending_stake)}원이 남아 있어요."
+                    f" 결과가 확정되면 장부와 이 화면에 바로 반영합니다.")
+    else:
+        body.append("지금은 정산 대기 티켓이 없어요. 다음 구매도 검증 기준을 통과한 자리에서만 집행합니다.")
+    body.append("매일 13시에 성적과 다음 계획을 정리해 올리고, 이 오피스는 자동으로 최신 상태로 갱신돼요.")
+    return body
+
 data = {
     "meta": {
         "generated_at": now.isoformat(),
@@ -390,11 +413,7 @@ data = {
         "equity_curve": equity,
         "message": {
             "title": "송이의 한마디",
-            "body": [
-                f"12월 실전 {season['n']}전 {season['w']}승 {season['l']}패, 순수익 {won(season['profit'])}이에요.",
-                "12/02 2폴은 한 다리가 28.5점 여유로 맞고 다른 다리는 총점이 라인을 크게 웃돌아 회수 없이 끝났습니다. 라인을 해외선과만 비교하지 않고 두 팀 기준선까지 함께 보는 규칙으로 보완합니다.",
-                "매일 13시에 성적과 다음 계획을 정리해 올리고, 이 오피스는 자동으로 최신 상태로 갱신돼요.",
-            ],
+            "body": lounge_message(),
             "sign": "— 송이",
         },
         "rules": [
