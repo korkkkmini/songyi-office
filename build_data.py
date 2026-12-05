@@ -348,6 +348,64 @@ def lounge_message() -> list:
     body.append("매일 13시에 성적과 다음 계획을 정리해 올리고, 이 오피스는 자동으로 최신 상태로 갱신돼요.")
     return body
 
+# ───────────────────────────────── EV 구간별 실측 표 (2026-12-05 신설)
+#   `analysis/candidate_decisions.csv` 의 **채점된 행**(result/hit 있음 · 시장 선택 있음)을
+#   true_ev 구간으로 묵어 n · 적중률 · 평균배당 · ROI 를 낸다. 12/05 EV ★0.96·소액 0.93~0.96
+#   기준을 화면에서 바로 검증할 수 있게 하려는 것이며, 표본이 작은 구간은 그대로 작게 보여 준다.
+EV_BANDS = [(0.00, 0.93, "0.93 미만"), (0.93, 0.95, "0.93~0.95"), (0.95, 0.96, "0.95~0.96"),
+            (0.96, 0.98, "0.96~0.98 ★"), (0.98, 1.00, "0.98~1.00"),
+            (1.00, 1.02, "1.00~1.02"), (1.02, 9.99, "1.02 이상")]
+
+
+def ev_band_table():
+    path = os.path.join(DATA, "analysis", "candidate_decisions.csv")
+    if not os.path.exists(path):
+        return [], {"n": 0, "rounds": ""}
+    graded, rounds = [], set()
+    for r in csv.DictReader(open(path, encoding="utf-8-sig")):
+        if (r.get("hit") or "") not in ("적중", "미적중", "적특"):
+            continue
+        if (r.get("market") or "") in ("", "(전체)"):
+            continue
+        try:
+            ev = float(r.get("true_ev") or "")
+            od = float(r.get("bm_odds") or "") if r.get("bm_odds") else None
+        except ValueError:
+            continue
+        graded.append((ev, od, 1 if r["hit"] == "적중" else 0, r.get("round") or ""))
+        if r.get("round"):
+            rounds.add(str(r["round"]))
+    out = []
+    for lo, hi, label in EV_BANDS:
+        sel = [g for g in graded if lo <= g[0] < hi]
+        if not sel:
+            out.append({"band": label, "n": 0, "hit_rate": None, "avg_odds": None, "roi": None})
+            continue
+        n = len(sel)
+        wins = sum(g[2] for g in sel)
+        priced = [(g[1], g[2]) for g in sel if g[1]]
+        roi = None
+        if priced:
+            # 배당이 기록된 행만으로 ROI(이기면 배당만큼, 지면 0). 배당없는 행은 분모에서 뺀다.
+            roi = round((sum(o * h for o, h in priced) / len(priced) - 1) * 100, 1)
+        out.append({"band": label, "n": n, "hit_rate": round(wins / n * 100, 1),
+                    "avg_odds": round(sum(o for o, _ in priced) / len(priced), 2) if priced else None,
+                    "priced": len(priced), "roi": roi})
+    meta = {"n": len(graded), "rounds": ",".join(sorted(rounds, key=lambda x: int(x) if x.isdigit() else 999))}
+    return out, meta
+
+
+EV_BANDS_ROWS, EV_BANDS_META = ev_band_table()
+
+ANALYSIS_RULES = [
+    "본선 ★ = 실질 EV ≥ 0.96 (라인갭 1.5점+·결장 확인 자리는 0.95)",
+    "소액 트랙 = EV 0.93~0.96 · 단폴 3~5천 원 · 1일 2~3건",
+    "배당 1.40 하한 · 홀짝(SUM) 제외 · 4폴은 요청 시",
+    "KBL · V리그 Pinnacle 자동 대조 / MLS · A리그 ESPN 보완",
+    "3면 핸디는 1X2 역산 푸아송 (EV 1.00+ ★, 0.93~1.00 관찰)",
+    "국내 선발·라인업 파서 반영 (KBL · WKBL · V리그)",
+]
+
 data = {
     "meta": {
         "generated_at": now.isoformat(),
@@ -409,6 +467,9 @@ data = {
             {"label": "검증 상태", "value": "정상", "unit": "가동 중"},
         ],
         "coverage": ["축구", "야구", "농구", "배구"],
+        "rules": ANALYSIS_RULES,
+        "ev_bands": EV_BANDS_ROWS,
+        "ev_bands_meta": EV_BANDS_META,
         "status": [
             {"title": "전 경기 배당 수집", "desc": "발매 마켓 전수 확인", "state": "완료"},
             {"title": "라인 변동 점검", "desc": "변동 폭과 시장 반응 추적", "state": "진행"},
