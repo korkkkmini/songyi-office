@@ -1,0 +1,809 @@
+{
+  "mode": "public",
+  "meta": {
+    "generated_at": "2026-12-12T00:20:22+09:00",
+    "generated_label": "12월 12일 00:20",
+    "office": "송이 프로토 본부",
+    "round": "147회차",
+    "season_start": "2026-11-30"
+  },
+  "season": {
+    "n": 31,
+    "w": 18,
+    "l": 13,
+    "win_rate": 58.1,
+    "roi": 37.8,
+    "stake": 238000,
+    "ret": 327850,
+    "profit": 89850
+  },
+  "goal": {
+    "target": 1000000,
+    "current": 89850,
+    "pct": 9.0
+  },
+  "pending": {
+    "n": 0,
+    "stake": 0,
+    "items": []
+  },
+  "history": [
+    {
+      "date": "12/11",
+      "round": "147회차",
+      "sport": "배구",
+      "nos": [
+        "8538"
+      ],
+      "desc": "흥국생명 핑크스파이더스-한국도로공사 하이패스(KOVO 여자 U/O 180.5 언더)",
+      "odds": "@1.85",
+      "stake": 5000,
+      "profit": -5000,
+      "win": false
+    },
+    {
+      "date": "12/11",
+      "round": "147회차",
+      "sport": "축구",
+      "nos": [
+        "8542"
+      ],
+      "desc": "퍼스 글로리-멜버른 시티(호주 A리그 U/O 2.5 언더)",
+      "odds": "@2.03",
+      "stake": 10000,
+      "profit": 10300,
+      "win": true
+    },
+    {
+      "date": "12/11",
+      "round": "147회차",
+      "sport": "농구",
+      "nos": [
+        "8499"
+      ],
+      "desc": "피닉스 선즈-오클라호마시티 썬더(NBA 핸디캡 H +2.5 패)",
+      "odds": "@1.78",
+      "stake": 10000,
+      "profit": 7800,
+      "win": true
+    },
+    {
+      "date": "12/11",
+      "round": "147회차",
+      "sport": "농구",
+      "nos": [
+        "8492"
+      ],
+      "desc": "마이애미 히트-클리블랜드 캐벌리어스(NBA U/O 236.5 언더)",
+      "odds": "@1.75",
+      "stake": 15000,
+      "profit": 11250,
+      "win": true
+    },
+    {
+      "date": "12/10",
+      "round": "146회차",
+      "sport": "축구",
+      "nos": [
+        "8375"
+      ],
+      "desc": "야기엘로니아 비아위스토크-크리스털 팰리스(UEL U/O 3.5 언더)",
+      "odds": "@1.47",
+      "stake": 3000,
+      "profit": -3000,
+      "win": false
+    },
+    {
+      "date": "12/10",
+      "round": "146회차",
+      "sport": "축구",
+      "nos": [
+        "8302",
+        "8396"
+      ],
+      "desc": "카이라트 알마티-우니베르시타테아 크라이오바(일반 승무패 패) × 브라이턴&호",
+      "odds": "@3.20",
+      "stake": 5000,
+      "profit": -5000,
+      "win": false
+    },
+    {
+      "date": "12/10",
+      "round": "146회차",
+      "sport": "축구",
+      "nos": [
+        "8392"
+      ],
+      "desc": "아라라트 아르메니아-NEC네이메헌(U/O 3.5 언더)",
+      "odds": "@1.69",
+      "stake": 3000,
+      "profit": -3000,
+      "win": false
+    },
+    {
+      "date": "12/10",
+      "round": "146회차",
+      "sport": "축구",
+      "nos": [
+        "8467"
+      ],
+      "desc": "AFC본머스-빅토리아 플젠(U/O 3.5 언더)",
+      "odds": "@1.72",
+      "stake": 10000,
+      "profit": -10000,
+      "win": false
+    },
+    {
+      "date": "12/09",
+      "round": "146회차",
+      "sport": "축구",
+      "nos": [
+        "8176",
+        "8193"
+      ],
+      "desc": "알칼디야SC-쿠웨이트SC(AFC CL2 U/O 2.5 오버) × 레알 베티스",
+      "odds": "@3.20",
+      "stake": 3000,
+      "profit": -3000,
+      "win": false
+    },
+    {
+      "date": "12/09",
+      "round": "146회차",
+      "sport": "농구",
+      "nos": [
+        "7963"
+      ],
+      "desc": "멤피스 그리즐리스-샌안토니오 스퍼스(NBA U/O 219.5 언더)",
+      "odds": "@1.73",
+      "stake": 10000,
+      "profit": 7300,
+      "win": true
+    },
+    {
+      "date": "12/08",
+      "round": "145회차",
+      "sport": "농구",
+      "nos": [
+        "7947"
+      ],
+      "desc": "안양정관장 레드부스터스-울산현대모비스 피버스(KBL U/O 164.5 언더)",
+      "odds": "@1.73",
+      "stake": 10000,
+      "profit": 7300,
+      "win": true
+    },
+    {
+      "date": "12/08",
+      "round": "145회차",
+      "sport": "농구",
+      "nos": [
+        "7930"
+      ],
+      "desc": "인디애나 페이서스-마이애미 히트(NBA U/O 235.5 언더)",
+      "odds": "@1.74",
+      "stake": 5000,
+      "profit": -5000,
+      "win": false
+    },
+    {
+      "date": "12/08",
+      "round": "145회차",
+      "sport": "농구",
+      "nos": [
+        "7938"
+      ],
+      "desc": "시카고 불스-브루클린 네츠(NBA U/O 230.5 언더)",
+      "odds": "@1.72",
+      "stake": 10000,
+      "profit": 7200,
+      "win": true
+    },
+    {
+      "date": "12/07",
+      "round": "145회차",
+      "sport": "농구",
+      "nos": [
+        "7875"
+      ],
+      "desc": "창원LG 세이커스-서울SK 나이츠(KBL U/O 162.5 언더)",
+      "odds": "@1.74",
+      "stake": 5000,
+      "profit": 3700,
+      "win": true
+    },
+    {
+      "date": "12/06",
+      "round": "144회차",
+      "sport": "축구",
+      "nos": [
+        "7751"
+      ],
+      "desc": "에버턴-풀럼(일반 승무패 무)",
+      "odds": "@3.20",
+      "stake": 3000,
+      "profit": 6600,
+      "win": true
+    },
+    {
+      "date": "12/06",
+      "round": "144회차",
+      "sport": "축구",
+      "nos": [
+        "7848"
+      ],
+      "desc": "유벤투스-우디네세(일반 승무패 무)",
+      "odds": "@4.30",
+      "stake": 5000,
+      "profit": -5000,
+      "win": false
+    },
+    {
+      "date": "12/06",
+      "round": "144회차",
+      "sport": "축구",
+      "nos": [
+        "7729"
+      ],
+      "desc": "제노아-토리노(일반 승무패 무)",
+      "odds": "@3.05",
+      "stake": 5000,
+      "profit": 10250,
+      "win": true
+    },
+    {
+      "date": "12/06",
+      "round": "144회차",
+      "sport": "농구",
+      "nos": [
+        "7722"
+      ],
+      "desc": "원주DB 프로미-울산현대모비스 피버스(농구 핸디캡 H -6.5 패)",
+      "odds": "@1.75",
+      "stake": 3000,
+      "profit": 2250,
+      "win": true
+    },
+    {
+      "date": "12/06",
+      "round": "144회차",
+      "sport": "축구",
+      "nos": [
+        "7653"
+      ],
+      "desc": "대전 하나시티즌-울산 HDFC(일반 승무패 무)",
+      "odds": "@3.55",
+      "stake": 5000,
+      "profit": -5000,
+      "win": false
+    },
+    {
+      "date": "12/06",
+      "round": "144회차",
+      "sport": "축구",
+      "nos": [
+        "7669"
+      ],
+      "desc": "전북 현대모터스-인천 유나이티드(일반 승무패 패)",
+      "odds": "@2.90",
+      "stake": 5000,
+      "profit": -5000,
+      "win": false
+    },
+    {
+      "date": "12/06",
+      "round": "144회차",
+      "sport": "배구",
+      "nos": [
+        "7718"
+      ],
+      "desc": "한국도로공사 하이패스-GS칼텍스 서울Kixx(U/O 185.5 언더)",
+      "odds": "@1.79",
+      "stake": 10000,
+      "profit": -10000,
+      "win": false
+    },
+    {
+      "date": "12/06",
+      "round": "144회차",
+      "sport": "농구",
+      "nos": [
+        "7714"
+      ],
+      "desc": "신한은행 에스버드-삼성생명 블루밍스(U/O 133.5 언더)",
+      "odds": "@1.75",
+      "stake": 3000,
+      "profit": -3000,
+      "win": false
+    },
+    {
+      "date": "12/05",
+      "round": "144회차",
+      "sport": "축구",
+      "nos": [
+        "7534"
+      ],
+      "desc": "AFC본머스-헐 시티(U/O 3.5 언더)",
+      "odds": "@1.45",
+      "stake": 5000,
+      "profit": 2250,
+      "win": true
+    },
+    {
+      "date": "12/05",
+      "round": "144회차",
+      "sport": "축구",
+      "nos": [
+        "7568"
+      ],
+      "desc": "노팅엄 포리스트-브라이턴&호브 앨비언(일반 승무패 무)",
+      "odds": "@3.30",
+      "stake": 10000,
+      "profit": 23000,
+      "win": true
+    },
+    {
+      "date": "12/05",
+      "round": "144회차",
+      "sport": "배구",
+      "nos": [
+        "7414"
+      ],
+      "desc": "정관장 레드스파크스-현대건설 힐스테이트(U/O 184.5 언더)",
+      "odds": "@1.79",
+      "stake": 5000,
+      "profit": 3950,
+      "win": true
+    },
+    {
+      "date": "12/05",
+      "round": "144회차",
+      "sport": "축구",
+      "nos": [
+        "7369"
+      ],
+      "desc": "FC안양-광주FC(전반 승무패 승)",
+      "odds": "@2.35",
+      "stake": 10000,
+      "profit": 13500,
+      "win": true
+    },
+    {
+      "date": "12/03",
+      "round": "143회차",
+      "sport": "농구",
+      "nos": [
+        "7190"
+      ],
+      "desc": "LA 클리퍼스-미네소타 팀버울브스(U/O 216.5 오버)",
+      "odds": "@1.71",
+      "stake": 20000,
+      "profit": 14200,
+      "win": true
+    },
+    {
+      "date": "12/03",
+      "round": "143회차",
+      "sport": "농구",
+      "nos": [
+        "7182"
+      ],
+      "desc": "피닉스 선즈-새크라멘토 킹스(U/O 223.5 언더)",
+      "odds": "@1.73",
+      "stake": 10000,
+      "profit": 7300,
+      "win": true
+    },
+    {
+      "date": "12/02",
+      "round": "142회차",
+      "sport": "농구",
+      "nos": [
+        "6994",
+        "7006"
+      ],
+      "desc": "2폴 · 필라 76s U228.5 + 휴스턴 U217.5",
+      "odds": "@3.00",
+      "stake": 15000,
+      "profit": -15000,
+      "win": false
+    },
+    {
+      "date": "12/01",
+      "round": "142회차",
+      "sport": "농구",
+      "nos": [
+        "6914",
+        "6922"
+      ],
+      "desc": "2폴 · 휴스턴 U223.5 + 밀워키 O226.5",
+      "odds": "@3.06",
+      "stake": 10000,
+      "profit": 21000,
+      "win": true
+    },
+    {
+      "date": "11/30",
+      "round": "142회차",
+      "sport": "농구",
+      "nos": [
+        "6846"
+      ],
+      "desc": "새크라멘토–미네소타 · 언더 220.5",
+      "odds": "@1.77",
+      "stake": 10000,
+      "profit": 7700,
+      "win": true
+    }
+  ],
+  "preseason": {
+    "label": "11월 프리시즌 테스트",
+    "period": "11/22~11/29",
+    "n": 19,
+    "w": 9,
+    "l": 10,
+    "win_rate": 47.4,
+    "roi": -13.8,
+    "stake": 71500,
+    "ret": 61630,
+    "profit": -9870
+  },
+  "equity": [
+    {
+      "i": 1,
+      "date": "11/30",
+      "profit": 7700,
+      "cum": 7700
+    },
+    {
+      "i": 2,
+      "date": "12/01",
+      "profit": 21000,
+      "cum": 28700
+    },
+    {
+      "i": 3,
+      "date": "12/02",
+      "profit": -15000,
+      "cum": 13700
+    },
+    {
+      "i": 4,
+      "date": "12/03",
+      "profit": 7300,
+      "cum": 21000
+    },
+    {
+      "i": 5,
+      "date": "12/03",
+      "profit": 14200,
+      "cum": 35200
+    },
+    {
+      "i": 6,
+      "date": "12/05",
+      "profit": 13500,
+      "cum": 48700
+    },
+    {
+      "i": 7,
+      "date": "12/05",
+      "profit": 3950,
+      "cum": 52650
+    },
+    {
+      "i": 8,
+      "date": "12/05",
+      "profit": 23000,
+      "cum": 75650
+    },
+    {
+      "i": 9,
+      "date": "12/05",
+      "profit": 2250,
+      "cum": 77900
+    },
+    {
+      "i": 10,
+      "date": "12/06",
+      "profit": -3000,
+      "cum": 74900
+    },
+    {
+      "i": 11,
+      "date": "12/06",
+      "profit": -10000,
+      "cum": 64900
+    },
+    {
+      "i": 12,
+      "date": "12/06",
+      "profit": -5000,
+      "cum": 59900
+    },
+    {
+      "i": 13,
+      "date": "12/06",
+      "profit": -5000,
+      "cum": 54900
+    },
+    {
+      "i": 14,
+      "date": "12/06",
+      "profit": 2250,
+      "cum": 57150
+    },
+    {
+      "i": 15,
+      "date": "12/06",
+      "profit": 10250,
+      "cum": 67400
+    },
+    {
+      "i": 16,
+      "date": "12/06",
+      "profit": -5000,
+      "cum": 62400
+    },
+    {
+      "i": 17,
+      "date": "12/06",
+      "profit": 6600,
+      "cum": 69000
+    },
+    {
+      "i": 18,
+      "date": "12/07",
+      "profit": 3700,
+      "cum": 72700
+    },
+    {
+      "i": 19,
+      "date": "12/08",
+      "profit": 7200,
+      "cum": 79900
+    },
+    {
+      "i": 20,
+      "date": "12/08",
+      "profit": -5000,
+      "cum": 74900
+    },
+    {
+      "i": 21,
+      "date": "12/08",
+      "profit": 7300,
+      "cum": 82200
+    },
+    {
+      "i": 22,
+      "date": "12/09",
+      "profit": 7300,
+      "cum": 89500
+    },
+    {
+      "i": 23,
+      "date": "12/09",
+      "profit": -3000,
+      "cum": 86500
+    },
+    {
+      "i": 24,
+      "date": "12/10",
+      "profit": -10000,
+      "cum": 76500
+    },
+    {
+      "i": 25,
+      "date": "12/10",
+      "profit": -3000,
+      "cum": 73500
+    },
+    {
+      "i": 26,
+      "date": "12/10",
+      "profit": -5000,
+      "cum": 68500
+    },
+    {
+      "i": 27,
+      "date": "12/10",
+      "profit": -3000,
+      "cum": 65500
+    },
+    {
+      "i": 28,
+      "date": "12/11",
+      "profit": 11250,
+      "cum": 76750
+    },
+    {
+      "i": 29,
+      "date": "12/11",
+      "profit": 7800,
+      "cum": 84550
+    },
+    {
+      "i": 30,
+      "date": "12/11",
+      "profit": 10300,
+      "cum": 94850
+    },
+    {
+      "i": 31,
+      "date": "12/11",
+      "profit": -5000,
+      "cum": 89850
+    }
+  ],
+  "sport": [
+    {
+      "name": "농구",
+      "n": 14,
+      "w": 11,
+      "l": 3,
+      "win_rate": 78.6,
+      "roi": 54.4,
+      "stake": 136000,
+      "ret": 210000,
+      "profit": 74000
+    },
+    {
+      "name": "축구",
+      "n": 14,
+      "w": 6,
+      "l": 8,
+      "win_rate": 42.9,
+      "roi": 32.8,
+      "stake": 82000,
+      "ret": 108900,
+      "profit": 26900
+    },
+    {
+      "name": "배구",
+      "n": 3,
+      "w": 1,
+      "l": 2,
+      "win_rate": 33.3,
+      "roi": -55.2,
+      "stake": 20000,
+      "ret": 8950,
+      "profit": -11050
+    }
+  ],
+  "folder": [
+    {
+      "name": "단폴",
+      "n": 27,
+      "w": 17,
+      "l": 10,
+      "win_rate": 63.0,
+      "roi": 44.8,
+      "stake": 205000,
+      "ret": 296850,
+      "profit": 91850
+    },
+    {
+      "name": "다폴",
+      "n": 4,
+      "w": 1,
+      "l": 3,
+      "win_rate": 25.0,
+      "roi": -6.1,
+      "stake": 33000,
+      "ret": 31000,
+      "profit": -2000
+    }
+  ],
+  "highlights": [
+    {
+      "date": "12/11",
+      "sport": "농구",
+      "kind": "단폴",
+      "nos": [
+        "8492"
+      ],
+      "desc": "마이애미 히트-클리블랜드 캐벌리어스(NBA U/O 236.5 언더)",
+      "odds": "@1.75",
+      "profit": 11250,
+      "win": true
+    },
+    {
+      "date": "12/11",
+      "sport": "농구",
+      "kind": "단폴",
+      "nos": [
+        "8499"
+      ],
+      "desc": "피닉스 선즈-오클라호마시티 썬더(NBA 핸디캡 H +2.5 패)",
+      "odds": "@1.78",
+      "profit": 7800,
+      "win": true
+    },
+    {
+      "date": "12/11",
+      "sport": "축구",
+      "kind": "단폴",
+      "nos": [
+        "8542"
+      ],
+      "desc": "퍼스 글로리-멜버른 시티(호주 A리그 U/O 2.5 언더)",
+      "odds": "@2.03",
+      "profit": 10300,
+      "win": true
+    }
+  ],
+  "radar": {
+    "markets": 426,
+    "checked": "23:01",
+    "state": "정상 가동",
+    "pipeline": [
+      {
+        "title": "전 경기 배당 수집",
+        "desc": "발매 마켓 전수 확인",
+        "state": "완료"
+      },
+      {
+        "title": "라인 변동 추적",
+        "desc": "시장 반응과 변동 폭 점검",
+        "state": "진행"
+      },
+      {
+        "title": "출전 정보 반영",
+        "desc": "부상·결장 소식 갱신",
+        "state": "진행"
+      },
+      {
+        "title": "교차 검증",
+        "desc": "종목별 데이터 및 배당 흐름 대조",
+        "state": "진행"
+      },
+      {
+        "title": "기준 점검",
+        "desc": "과거 경기 데이터 기반 기준 점검",
+        "state": "완료"
+      },
+      {
+        "title": "확정 결과 정산",
+        "desc": "지난 경기 결과 자동 대조",
+        "state": "완료"
+      }
+    ],
+    "coverage": [
+      "농구",
+      "축구",
+      "배구"
+    ]
+  },
+  "lounge": {
+    "message": [
+      "12월 12일 기준, 12월 실전 31전 18승 13패 · 순수익 +89,850원 (ROI +37.8%)이에요.",
+      "최근 정산은 12/11 147회차 '흥국생명 핑크스파이더스-한국도로공사 하이패스(KOVO 여자 U/O 180.5 언더)' @1.85 — 미적중, 순수익 −5,000원이에요.",
+      "지금은 정산 대기 티켓이 없어요. 다음 구매도 검증 기준을 통과한 자리에서만 집행합니다.",
+      "매일 성적과 다음 계획을 정리해 올리고, 이 오피스는 자동으로 최신 상태로 갱신돼요."
+    ],
+    "rules": [
+      "검증 기준을 통과한 자리만 집행",
+      "한 번에 몰아넣지 않고 나눠서 집행",
+      "배당 흐름과 출전 정보를 함께 확인",
+      "리스크가 높은 조합이나 변수는 보류",
+      "과거 데이터로 주기적인 기준 점검",
+      "모든 구매와 정산은 장부에 그대로 기록",
+      "수익률이 높은 자리를 우선하되 손실 한도는 지킨다",
+      "판단이 갈리는 자리는 결장·상성 확인 후에만 집행",
+      "표본이 충분히 쌓인 유형만 신뢰하고, 초고배당은 관찰 위주로",
+      "조합은 검증된 유형으로만 구성하고, 지나치게 높은 배당은 조합에서 제외"
+    ]
+  },
+  "admin_enc": {
+    "v": 1,
+    "alg": "AES-256-GCM",
+    "kdf": "PBKDF2-SHA256",
+    "iter": 200000,
+    "salt": "c29uZ3lpLW9mZmljZS12MQ==",
+    "iv": "yUfEya/gStphzetE",
+    "ct": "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",
+    "bytes": 15467,
+    "lib": "cryptography"
+  }
+}

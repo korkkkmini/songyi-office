@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="ko" class="locked">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SONGYI OFFICE · 송이 프로토 본부</title>
+<meta name="description" content="송이 프로토 본부 · 12월 실전 애널리틱스 대시보드">
+<meta name="theme-color" content="#0B1120">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2310B981'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%230B1120'%3E%E3%85%85%3C/text%3E%3C/svg%3E">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  :root{
+    --bg:#0B1120; --bg1:#0E1526;
+    --card:rgba(30,41,59,.72); --card-solid:#111827;
+    --line:rgba(148,163,184,.16); --line2:rgba(148,163,184,.08);
+    --ink:#F1F5F9; --ink2:#CBD5E1; --muted:#94A3B8; --faint:#64748B;
+    --em:#10B981; --em-dim:#34D399; --em-soft:rgba(16,185,129,.12);
+    --coral:#F43F5E; --coral-soft:rgba(244,63,94,.12);
+    --amber:#F59E0B; --amber-soft:rgba(245,158,11,.13);
+    --violet:#818CF8; --violet-soft:rgba(129,140,248,.14);
+    --r:20px;
+  }
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",Roboto,sans-serif;
+    font-size:15px;line-height:1.5;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(90% 60% at 50% -12%, rgba(16,185,129,.13) 0%, rgba(11,17,32,0) 62%),
+      radial-gradient(70% 50% at 100% 0%, rgba(99,102,241,.12) 0%, rgba(11,17,32,0) 60%),
+      linear-gradient(180deg,#0C1424 0%,#0B1120 42%,#0A0F1C 100%);
+  }
+  .wrap{width:100%;max-width:940px;margin:0 auto;padding:0 16px}
+  .pos{color:var(--em)} .neg{color:var(--coral)} .mut{color:var(--muted)}
+  .hide{display:none !important}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+
+  /* ── header ── */
+  .top{position:sticky;top:0;z-index:40;background:rgba(11,17,32,.82);backdrop-filter:saturate(160%) blur(16px);border-bottom:1px solid var(--line2)}
+  .head{display:flex;align-items:center;gap:10px;padding:13px 16px 9px;max-width:940px;margin:0 auto}
+  .logo{width:34px;height:34px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;font-weight:900;font-size:17px;color:#04211A;background:linear-gradient(150deg,#6EE7B7,#10B981);box-shadow:0 6px 18px rgba(16,185,129,.28)}
+  .brand{min-width:0;flex:1}
+  .brand h1{margin:0;font-size:14.5px;font-weight:900;letter-spacing:.06em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand p{margin:1px 0 0;font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .headR{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .mode{font-size:10.5px;font-weight:900;letter-spacing:.04em;padding:5px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(148,163,184,.08);white-space:nowrap}
+  .mode.admin{color:#6EE7B7;border-color:rgba(16,185,129,.4);background:var(--em-soft)}
+  .mode.preview{color:#FCD34D;border-color:rgba(245,158,11,.4);background:var(--amber-soft)}
+  .iconBtn{border:1px solid var(--line);background:rgba(148,163,184,.08);color:var(--ink2);width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:14px;cursor:pointer;transition:.16s}
+  .iconBtn:hover{background:rgba(148,163,184,.16);color:#fff}
+  .metaRow{display:flex;align-items:center;gap:7px;padding:0 16px 9px;font-size:11px;color:var(--faint);font-weight:700;overflow:hidden;white-space:nowrap;max-width:940px;margin:0 auto}
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:rgba(148,163,184,.1);color:var(--ink2);font-weight:800;font-size:10.5px}
+  .chip.live{color:#6EE7B7;background:var(--em-soft)}
+  .chip.live i{width:5px;height:5px;border-radius:50%;background:#34D399;display:block}
+  .tabs{display:flex;gap:6px;padding:0 16px 11px;overflow-x:auto;scrollbar-width:none;max-width:940px;margin:0 auto}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:1px solid var(--line);background:rgba(148,163,184,.06);color:var(--muted);font:inherit;font-size:12.5px;font-weight:800;padding:7px 14px;border-radius:11px;cursor:pointer;transition:.16s;white-space:nowrap}
+  .tab .ico{margin-right:5px;font-size:12px}
+  .tab:hover{color:var(--ink2);background:rgba(148,163,184,.12)}
+  .tab[aria-selected="true"]{color:#04211A;background:linear-gradient(150deg,#6EE7B7,#10B981);border-color:transparent;box-shadow:0 8px 20px -8px rgba(16,185,129,.7)}
+
+  /* ── dock (모바일 하단 탭) ── */
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:45;display:none;grid-template-columns:repeat(4,1fr);gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:rgba(13,20,35,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+  .dock button{border:0;background:transparent;color:var(--faint);font:inherit;font-size:10px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0;border-radius:12px;cursor:pointer}
+  .dock button .di{font-size:17px;line-height:1;filter:grayscale(1) opacity(.65)}
+  .dock button[aria-selected="true"]{color:#6EE7B7}
+  .dock button[aria-selected="true"] .di{filter:none}
+
+  /* ── 공용 ── */
+  main{padding-top:14px;padding-bottom:8px}
+  .card{background:linear-gradient(180deg,rgba(30,41,59,.72),rgba(17,24,39,.88));border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 24px 50px -34px rgba(0,0,0,1),inset 0 1px 0 rgba(255,255,255,.04)}
+  .block{margin-top:12px}
+  .cardHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .cardHead h3{margin:0;font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+  .cardHead span{font-size:11px;color:var(--faint);font-weight:700}
+  .pill{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.04em;color:#6EE7B7;background:var(--em-soft);border:1px solid rgba(16,185,129,.26);border-radius:999px;padding:4px 10px}
+  .badge{display:inline-block;font-size:10px;font-weight:900;border-radius:7px;padding:2px 7px;letter-spacing:.02em}
+  .badge.hit{color:#6EE7B7;background:var(--em-soft)}
+  .badge.miss{color:#FDA4AF;background:var(--coral-soft)}
+  .badge.wait{color:#FCD34D;background:var(--amber-soft)}
+
+  /* ── 히어로 ── */
+  .hero{position:relative;overflow:hidden;border-color:rgba(16,185,129,.2)}
+  .hero::after{content:"";position:absolute;right:-60px;top:-90px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.22),transparent 68%);pointer-events:none}
+  .heroTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:relative}
+  .heroTop .cap{font-size:11px;color:var(--faint);font-weight:700}
+  .heroTop .goalPct{margin-left:auto;font-size:11px;font-weight:800;color:var(--muted)}
+  .heroLbl{margin:15px 0 0;font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+  .heroNum{margin:1px 0 0;font-size:40px;line-height:1.08;font-weight:900;letter-spacing:-.05em;position:relative}
+  .heroSub{margin:8px 0 0;font-size:12.5px;color:var(--ink2);font-weight:700}
+  .heroSub i{font-style:normal;color:var(--faint);margin:0 6px;font-weight:400}
+  .meter{position:relative;height:7px;border-radius:999px;background:rgba(148,163,184,.14);margin-top:16px;overflow:hidden}
+  .meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#34D399,#10B981);min-width:5px;transition:width .9s cubic-bezier(.2,.7,.3,1)}
+  .meterRow{display:flex;align-items:baseline;justify-content:space-between;margin-top:7px;font-size:10.5px;font-weight:700;color:var(--faint)}
+  .meterRow b{color:#6EE7B7;font-size:11.5px}
+
+  /* ── KPI ── */
+  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+  .kpi{background:rgba(148,163,184,.06);border:1px solid var(--line2);border-radius:15px;padding:13px 13px 12px;min-width:0}
+  .kpi b{display:block;font-size:20px;font-weight:900;letter-spacing:-.03em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi span{display:block;margin-top:3px;font-size:10.5px;font-weight:700;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi em{font-style:normal;font-size:11px;font-weight:800;color:var(--muted);margin-left:4px}
+
+  /* ── 대기 ── */
+  .wait{border-color:rgba(245,158,11,.28);background:linear-gradient(180deg,rgba(245,158,11,.10),rgba(17,24,39,.9))}
+  .waitHead{display:flex;align-items:center;gap:8px}
+  .waitHead h3{margin:0;font-size:13px;font-weight:800}
+  .waitHead .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(245,158,11,.16)}
+  .waitHead .n{margin-left:auto;font-size:11.5px;font-weight:800;color:#FCD34D}
+  .waitList{margin-top:11px;display:flex;flex-direction:column;gap:8px}
+  /* 구매 픽 항목 — 윗줄(경기번호·배당·금액) / 아랫줄(경기명·픽 전체). 자르지 않는다 */
+  .wItem{font-size:12px;padding:9px 11px;background:rgba(11,17,32,.5);border:1px solid var(--line2);border-radius:11px}
+  .wTop{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .wItem .wo{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .wItem .wu{font-size:11px;font-weight:900;color:#FCD34D;white-space:nowrap}
+  /* 다폴 표시 · 다리별 줄바꿈 */
+  .wkind{display:inline-block;font-size:10px;font-weight:900;letter-spacing:-.02em;color:#A7F3D0;background:rgba(16,185,129,.13);border:1px solid rgba(16,185,129,.32);border-radius:6px;padding:1px 5px;white-space:nowrap}
+  .wDesc{margin:5px 0 0;font-weight:700;color:var(--ink2);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+  .wLegs{margin-top:6px;display:flex;flex-direction:column;gap:5px}
+  .wLeg{display:flex;gap:5px;align-items:flex-start;line-height:1.5}
+  .wLeg .mno{margin-right:0;margin-top:1px}
+  .wlt{min-width:0;font-weight:700;color:var(--ink2);word-break:keep-all;overflow-wrap:anywhere}
+
+  /* ── 차트 ── */
+  .chartBox{position:relative;max-width:620px;margin:0 auto}
+  .chartBox svg{display:block;width:100%;height:auto;touch-action:pan-y}
+  .chartBox .dot{transition:r .12s}
+  .chartBox .dot.sel{r:5.2}
+  .tip{position:absolute;z-index:5;transform:translate(-50%,-100%);pointer-events:none;background:rgba(8,13,24,.96);border:1px solid rgba(16,185,129,.35);border-radius:10px;padding:7px 10px;font-size:10.5px;font-weight:700;color:var(--ink2);white-space:nowrap;opacity:0;transition:opacity .14s;box-shadow:0 10px 24px rgba(0,0,0,.5)}
+  .tip.on{opacity:1}
+  .tip b{display:block;color:#fff;font-size:11px;margin-bottom:1px}
+  .tip i{font-style:normal;color:var(--faint);margin-right:5px}
+
+  /* ── 종목 바 ── */
+  .sport{padding:11px 0;border-top:1px solid var(--line2)}
+  .sport:first-of-type{border-top:0;padding-top:2px}
+  .sportTop{display:flex;align-items:baseline;gap:7px;font-size:12px}
+  .sportTop b{font-size:12.5px;font-weight:800}
+  .sportTop span{color:var(--faint);font-weight:700;font-size:10.5px}
+  .sportTop em{margin-left:auto;font-style:normal;font-weight:900;font-size:12px}
+  .bar{height:6px;border-radius:999px;background:rgba(148,163,184,.13);margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#34D399,#10B981)}
+  .bar i.neg{background:linear-gradient(90deg,#FB7185,#F43F5E)}
+  .sportSub{display:flex;justify-content:space-between;margin-top:6px;font-size:10.5px;font-weight:700;color:var(--faint)}
+  .sportSub .sv{font-weight:900}
+
+  /* ── 목록 행 ── */
+  .row{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-top:1px solid var(--line2)}
+  .row:first-child{border-top:0;padding-top:2px}
+  .rowMain{flex:1;min-width:0}
+  .rowT{margin:0;font-size:12.5px;font-weight:700;color:var(--ink2);line-height:1.45;overflow-wrap:anywhere}
+  .rowM{margin:4px 0 0;font-size:10.5px;color:var(--faint);font-weight:700}
+  .rowV{flex:0 0 auto;text-align:right;font-size:13px;font-weight:900;white-space:nowrap}
+  .rowV small{display:block;margin-top:2px;font-size:10px;font-weight:700;color:var(--faint)}
+
+  /* ── 정산 내역 행(경기명·픽 전부 표시) ── */
+  .hrow{padding:12px 0;border-top:1px solid var(--line2)}
+  .hrow:first-child{border-top:0;padding-top:2px}
+  .hhead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .hval{margin-left:auto;text-align:right;font-size:13px;font-weight:900;white-space:nowrap}
+  .hval small{display:block;margin-top:1px;font-size:10px;font-weight:700;color:var(--faint)}
+  .hmeta{margin:4px 0 0;font-size:10.5px;color:var(--faint);font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+
+  /* ── 경기번호 뱃지 (#8375 · 다폴은 #8302·#8396) ── */
+  .mno{display:inline-block;flex:0 0 auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;font-weight:900;letter-spacing:-.02em;color:#A7F3D0;background:rgba(16,185,129,.13);border:1px solid rgba(16,185,129,.32);border-radius:6px;padding:1px 5px;margin-right:5px;white-space:nowrap;vertical-align:1px}
+  .wItem .mno{margin-right:2px}
+
+  /* ── 필터 칩 ── */
+  .chips{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap}
+  .fchip{border:1px solid var(--line);background:rgba(148,163,184,.06);color:var(--muted);font:inherit;font-size:11.5px;font-weight:800;padding:6px 12px;border-radius:999px;cursor:pointer;transition:.15s}
+  .fchip[aria-pressed="true"]{color:#04211A;background:linear-gradient(150deg,#6EE7B7,#10B981);border-color:transparent}
+  .fchip:hover{color:var(--ink2)}
+
+  /* ── 파이프라인 / 타임라인 ── */
+  .step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center;padding:11px 0;border-top:1px solid var(--line2)}
+  .step:first-of-type{border-top:0;padding-top:2px}
+  .sdot{width:8px;height:8px;border-radius:50%;background:#334155;box-shadow:0 0 0 4px rgba(148,163,184,.08)}
+  .sdot.on{background:var(--em);box-shadow:0 0 0 4px rgba(16,185,129,.14)}
+  .sdot.run{background:var(--amber);box-shadow:0 0 0 4px rgba(245,158,11,.15);animation:pulseA 2.4s ease-out infinite}
+  .stT{margin:0;font-size:12.5px;font-weight:800}
+  .stD{margin:2px 0 0;font-size:10.5px;color:var(--faint);font-weight:700}
+  .stS{font-size:10px;font-weight:900;padding:3px 8px;border-radius:999px;color:var(--muted);background:rgba(148,163,184,.1);white-space:nowrap}
+  .stS.on{color:#6EE7B7;background:var(--em-soft)}
+  .stS.run{color:#FCD34D;background:var(--amber-soft)}
+  .time{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:11px;font-weight:800;white-space:nowrap}
+  .time small{font-size:9.5px;color:var(--faint);font-weight:700}
+
+  /* ── 3D 오피스 ── */
+  .mapcard{padding:10px}
+  .mapwrap{position:relative;border-radius:15px;overflow:hidden;background:#0F172A;isolation:isolate}
+  .mapwrap picture{display:block}
+  .mapimg{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;user-select:none;-webkit-user-drag:none;opacity:.94}
+  .mapwrap::after{content:"";position:absolute;inset:0;border-radius:15px;box-shadow:inset 0 0 0 1px rgba(148,163,184,.18),inset 0 -60px 70px -40px rgba(11,17,32,.9);pointer-events:none}
+  .maptag{position:absolute;left:9px;top:9px;z-index:3;font-size:9px;font-weight:900;letter-spacing:.1em;color:#A7F3D0;background:rgba(4,12,24,.72);border:1px solid rgba(16,185,129,.35);border-radius:999px;padding:3px 8px;backdrop-filter:blur(6px)}
+  .pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(6,12,24,.82);color:#E2E8F0;font:inherit;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.45);backdrop-filter:blur(6px);z-index:2;transition:.15s}
+  .pin .pd{width:5px;height:5px;border-radius:50%;background:#34D399}
+  .pin:hover{background:rgba(16,185,129,.92);color:#04211A;border-color:transparent}
+  .pin:hover .pd{background:#04211A}
+  .mapnote{margin:9px 4px 2px;font-size:10.5px;color:var(--faint);font-weight:700;text-align:center}
+
+  /* ── 메시지 ── */
+  .msg{border-color:rgba(129,140,248,.24);background:linear-gradient(160deg,rgba(99,102,241,.12),rgba(17,24,39,.9))}
+  .msg h3{margin:0 0 9px;font-size:12px;font-weight:900;color:#C7D2FE;letter-spacing:.02em}
+  .msg p{margin:0 0 8px;font-size:12.5px;line-height:1.65;color:var(--ink2)}
+  .msg p:last-child{margin-bottom:0}
+  .msg .sign{margin-top:9px;text-align:right;font-size:10.5px;color:var(--faint);font-weight:800}
+
+  /* ── 원칙 ── */
+  .rule{display:grid;grid-template-columns:20px minmax(0,1fr);gap:9px;padding:9px 0;border-top:1px solid var(--line2);font-size:12px;color:var(--ink2);font-weight:700}
+  .rule:first-of-type{border-top:0;padding-top:2px}
+  .rule i{font-style:normal;font-size:10px;font-weight:900;color:#6EE7B7;background:var(--em-soft);border-radius:6px;height:18px;display:grid;place-items:center}
+
+  /* ── 목표 ── */
+  .goalNum{display:flex;align-items:baseline;gap:9px;margin:2px 0 12px;flex-wrap:wrap}
+  .goalNum b{font-size:30px;font-weight:900;letter-spacing:-.04em;line-height:1}
+  .goalNum span{font-size:11.5px;color:var(--muted);font-weight:700}
+
+  /* ── 빈 상태 ── */
+  .empty{padding:22px 0;text-align:center;font-size:12px;color:var(--faint);font-weight:700}
+
+  /* ── 푸터 ── */
+  .foot{margin:20px 0 10px;text-align:center;font-size:10px;color:var(--faint);line-height:1.7;font-weight:600}
+  .foot b{color:var(--muted)}
+
+  /* ── 미리보기 바 ── */
+  .pvBar{display:flex;align-items:center;gap:8px;margin:10px 16px 0;padding:9px 12px;border-radius:12px;background:var(--amber-soft);border:1px solid rgba(245,158,11,.3);font-size:11px;font-weight:800;color:#FCD34D}
+  .pvBar button{margin-left:auto;border:1px solid rgba(245,158,11,.45);background:transparent;color:#FCD34D;font:inherit;font-size:10.5px;font-weight:900;padding:4px 9px;border-radius:8px;cursor:pointer}
+
+  /* ── 페이드 ── */
+  .fade{animation:fade .28s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes pulseA{0%{box-shadow:0 0 0 0 rgba(245,158,11,.45)}70%{box-shadow:0 0 0 7px rgba(245,158,11,0)}100%{box-shadow:0 0 0 0 rgba(245,158,11,0)}}
+
+  /* ── 잠금 ── */
+  html.locked{overflow:hidden}
+  html.locked .app{display:none !important}
+  html:not(.locked) .lock{display:none !important}
+  .lock{position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:22px;padding-top:calc(22px + env(safe-area-inset-top));background:radial-gradient(120% 90% at 50% -10%,#132038 0%,#0B1120 52%,#080D17 100%)}
+  .lockCard{width:100%;max-width:352px;background:linear-gradient(180deg,rgba(30,41,59,.9),rgba(15,22,38,.96));border:1px solid var(--line);border-radius:24px;padding:26px 22px 22px;text-align:center;box-shadow:0 30px 70px -30px #000,inset 0 1px 0 rgba(255,255,255,.06)}
+  .lockLogo{width:52px;height:52px;margin:0 auto 14px;border-radius:16px;display:grid;place-items:center;font-size:25px;font-weight:900;color:#04211A;background:linear-gradient(150deg,#6EE7B7,#10B981);box-shadow:0 12px 30px -8px rgba(16,185,129,.6)}
+  .lockEye{margin:0 0 8px;font-size:9px;font-weight:900;letter-spacing:.22em;color:#4ADE80}
+  .lockCard h2{margin:0;font-size:19px;font-weight:900;letter-spacing:-.02em}
+  .lockSub{margin:7px 0 18px;font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.55}
+  .lockInput{width:100%;font:inherit;font-size:15px;font-weight:800;letter-spacing:.14em;text-align:center;padding:13px 12px;border:1.5px solid rgba(148,163,184,.24);border-radius:14px;background:rgba(8,13,24,.72);color:#F1F5F9;transition:.18s}
+  .lockInput::placeholder{letter-spacing:0;font-weight:600;color:#475569;font-size:12.5px}
+  .lockInput:focus{outline:0;border-color:rgba(16,185,129,.75);box-shadow:0 0 0 4px rgba(16,185,129,.14)}
+  .lockInput.bad{border-color:rgba(244,63,94,.8);background:rgba(244,63,94,.06)}
+  .lockMsg{min-height:16px;margin:9px 0 0;font-size:11px;font-weight:800;color:#FDA4AF;line-height:1.45}
+  .lockBtn{width:100%;margin-top:10px;border:0;border-radius:14px;padding:13px;font:inherit;font-size:14px;font-weight:900;letter-spacing:-.01em;color:#04211A;background:linear-gradient(150deg,#6EE7B7,#10B981);box-shadow:0 14px 30px -12px rgba(16,185,129,.8);cursor:pointer;transition:.16s}
+  .lockBtn:hover{filter:brightness(1.05)}
+  .lockBtn:disabled{opacity:.55;cursor:default;filter:none}
+  .lockFoot{margin:14px 0 0;font-size:9.5px;color:var(--faint);line-height:1.6;font-weight:700}
+  .lockFoot b{color:#6EE7B7}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+  .shake{animation:shake .34s ease}
+
+  /* ── 반응형 ── */
+  @media(min-width:700px){
+    .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .heroNum{font-size:46px}
+    .card{padding:22px;border-radius:22px}
+    .mapcard{max-width:560px;margin-left:auto;margin-right:auto}
+    body{padding-bottom:24px}
+  }
+  @media(max-width:700px){
+    .tabs{display:none}
+    .dock{display:grid}
+    .head{padding:12px 16px 8px}
+    .metaRow{padding:0 16px 11px}
+    /* 모바일: 픽은 한 글자도 자르지 않고 전부 표시(번호·배당·금액은 윗줄, 경기명은 아랫줄) */
+    .wItem{padding:9px 10px}
+    .wTop{gap:5px}
+    .hrow{padding:11px 0}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+
+<!-- ══════════ 잠금 ══════════ -->
+<div class="lock" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <form class="lockCard" id="lockForm" autocomplete="off" novalidate>
+    <div class="lockLogo">ㅅ</div>
+    <p class="lockEye">SONGYI OFFICE</p>
+    <h2 id="lockTitle">송이 프로토 본부</h2>
+    <p class="lockSub">본인 또는 지인 초대 코드를 입력하세요</p>
+    <input class="lockInput" id="lockInput" type="password" inputmode="text" placeholder="코드 입력" aria-label="접속 코드"
+           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <p class="lockMsg" id="lockMsg" role="alert" aria-live="polite"></p>
+    <button class="lockBtn" id="lockBtn" type="submit" disabled>확인 중…</button>
+    <p class="lockFoot">본인 코드는 <b>관리자 모드</b>, 지인 초대 코드는 <b>게스트 모드</b>로 열립니다</p>
+  </form>
+</div>
+
+<!-- ══════════ 본문 ══════════ -->
+<div class="app" id="app">
+  <header class="top">
+    <div class="head">
+      <span class="logo" aria-hidden="true">ㅅ</span>
+      <div class="brand">
+        <h1>SONGYI OFFICE</h1>
+        <p id="brandSub">12월 실전 운용 현황</p>
+      </div>
+      <div class="headR">
+        <span class="mode" id="modeBadge">게스트</span>
+        <button class="iconBtn hide" id="prevBtn" type="button" title="게스트 화면 미리보기" aria-label="게스트 화면 미리보기">👁</button>
+        <button class="iconBtn" id="lockNow" type="button" title="잠그기" aria-label="잠그기">🔒</button>
+      </div>
+    </div>
+    <div class="metaRow">
+      <span class="chip live"><i></i>LIVE</span>
+      <span class="chip" id="roundChip">—</span>
+      <span id="updChip">—</span>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="오피스 탭"></nav>
+  </header>
+
+  <div class="pvBar hide" id="pvBar">게스트 화면 미리보기 · 잔여 예치금 숨김<button type="button" id="pvOff">돌아가기</button></div>
+
+  <main class="wrap" id="view"></main>
+
+  <footer class="foot wrap">
+    <b>SONGYI OFFICE</b> · 송이 단독 장부<br>
+    <span id="srcLine">데이터 연결 중…</span>
+  </footer>
+
+  <nav class="dock" id="dock" role="tablist" aria-label="오피스 탭 (하단)"></nav>
+</div>
+
+<script id="fallbackData" type="application/json">/*FALLBACK_START*/{"mode":"public","meta":{"generated_at":"2026-12-12T00:20:22+09:00","generated_label":"12월 12일 00:20","office":"송이 프로토 본부","round":"147회차","season_start":"2026-11-30"},"season":{"n":31,"w":18,"l":13,"win_rate":58.1,"roi":37.8,"stake":238000,"ret":327850,"profit":89850},"goal":{"target":1000000,"current":89850,"pct":9.0},"pending":{"n":0,"stake":0,"items":[]},"history":[{"date":"12/11","round":"147회차","sport":"배구","nos":["8538"],"desc":"흥국생명 핑크스파이더스-한국도로공사 하이패스(KOVO 여자 U/O 180.5 언더)","odds":"@1.85","stake":5000,"profit":-5000,"win":false},{"date":"12/11","round":"147회차","sport":"축구","nos":["8542"],"desc":"퍼스 글로리-멜버른 시티(호주 A리그 U/O 2.5 언더)","odds":"@2.03","stake":10000,"profit":10300,"win":true},{"date":"12/11","round":"147회차","sport":"농구","nos":["8499"],"desc":"피닉스 선즈-오클라호마시티 썬더(NBA 핸디캡 H +2.5 패)","odds":"@1.78","stake":10000,"profit":7800,"win":true},{"date":"12/11","round":"147회차","sport":"농구","nos":["8492"],"desc":"마이애미 히트-클리블랜드 캐벌리어스(NBA U/O 236.5 언더)","odds":"@1.75","stake":15000,"profit":11250,"win":true},{"date":"12/10","round":"146회차","sport":"축구","nos":["8375"],"desc":"야기엘로니아 비아위스토크-크리스털 팰리스(UEL U/O 3.5 언더)","odds":"@1.47","stake":3000,"profit":-3000,"win":false},{"date":"12/10","round":"146회차","sport":"축구","nos":["8302","8396"],"desc":"카이라트 알마티-우니베르시타테아 크라이오바(일반 승무패 패) × 브라이턴&호","odds":"@3.20","stake":5000,"profit":-5000,"win":false},{"date":"12/10","round":"146회차","sport":"축구","nos":["8392"],"desc":"아라라트 아르메니아-NEC네이메헌(U/O 3.5 언더)","odds":"@1.69","stake":3000,"profit":-3000,"win":false},{"date":"12/10","round":"146회차","sport":"축구","nos":["8467"],"desc":"AFC본머스-빅토리아 플젠(U/O 3.5 언더)","odds":"@1.72","stake":10000,"profit":-10000,"win":false},{"date":"12/09","round":"146회차","sport":"축구","nos":["8176","8193"],"desc":"알칼디야SC-쿠웨이트SC(AFC CL2 U/O 2.5 오버) × 레알 베티스","odds":"@3.20","stake":3000,"profit":-3000,"win":false},{"date":"12/09","round":"146회차","sport":"농구","nos":["7963"],"desc":"멤피스 그리즐리스-샌안토니오 스퍼스(NBA U/O 219.5 언더)","odds":"@1.73","stake":10000,"profit":7300,"win":true},{"date":"12/08","round":"145회차","sport":"농구","nos":["7947"],"desc":"안양정관장 레드부스터스-울산현대모비스 피버스(KBL U/O 164.5 언더)","odds":"@1.73","stake":10000,"profit":7300,"win":true},{"date":"12/08","round":"145회차","sport":"농구","nos":["7930"],"desc":"인디애나 페이서스-마이애미 히트(NBA U/O 235.5 언더)","odds":"@1.74","stake":5000,"profit":-5000,"win":false},{"date":"12/08","round":"145회차","sport":"농구","nos":["7938"],"desc":"시카고 불스-브루클린 네츠(NBA U/O 230.5 언더)","odds":"@1.72","stake":10000,"profit":7200,"win":true},{"date":"12/07","round":"145회차","sport":"농구","nos":["7875"],"desc":"창원LG 세이커스-서울SK 나이츠(KBL U/O 162.5 언더)","odds":"@1.74","stake":5000,"profit":3700,"win":true},{"date":"12/06","round":"144회차","sport":"축구","nos":["7751"],"desc":"에버턴-풀럼(일반 승무패 무)","odds":"@3.20","stake":3000,"profit":6600,"win":true},{"date":"12/06","round":"144회차","sport":"축구","nos":["7848"],"desc":"유벤투스-우디네세(일반 승무패 무)","odds":"@4.30","stake":5000,"profit":-5000,"win":false},{"date":"12/06","round":"144회차","sport":"축구","nos":["7729"],"desc":"제노아-토리노(일반 승무패 무)","odds":"@3.05","stake":5000,"profit":10250,"win":true},{"date":"12/06","round":"144회차","sport":"농구","nos":["7722"],"desc":"원주DB 프로미-울산현대모비스 피버스(농구 핸디캡 H -6.5 패)","odds":"@1.75","stake":3000,"profit":2250,"win":true},{"date":"12/06","round":"144회차","sport":"축구","nos":["7653"],"desc":"대전 하나시티즌-울산 HDFC(일반 승무패 무)","odds":"@3.55","stake":5000,"profit":-5000,"win":false},{"date":"12/06","round":"144회차","sport":"축구","nos":["7669"],"desc":"전북 현대모터스-인천 유나이티드(일반 승무패 패)","odds":"@2.90","stake":5000,"profit":-5000,"win":false},{"date":"12/06","round":"144회차","sport":"배구","nos":["7718"],"desc":"한국도로공사 하이패스-GS칼텍스 서울Kixx(U/O 185.5 언더)","odds":"@1.79","stake":10000,"profit":-10000,"win":false},{"date":"12/06","round":"144회차","sport":"농구","nos":["7714"],"desc":"신한은행 에스버드-삼성생명 블루밍스(U/O 133.5 언더)","odds":"@1.75","stake":3000,"profit":-3000,"win":false},{"date":"12/05","round":"144회차","sport":"축구","nos":["7534"],"desc":"AFC본머스-헐 시티(U/O 3.5 언더)","odds":"@1.45","stake":5000,"profit":2250,"win":true},{"date":"12/05","round":"144회차","sport":"축구","nos":["7568"],"desc":"노팅엄 포리스트-브라이턴&호브 앨비언(일반 승무패 무)","odds":"@3.30","stake":10000,"profit":23000,"win":true},{"date":"12/05","round":"144회차","sport":"배구","nos":["7414"],"desc":"정관장 레드스파크스-현대건설 힐스테이트(U/O 184.5 언더)","odds":"@1.79","stake":5000,"profit":3950,"win":true},{"date":"12/05","round":"144회차","sport":"축구","nos":["7369"],"desc":"FC안양-광주FC(전반 승무패 승)","odds":"@2.35","stake":10000,"profit":13500,"win":true},{"date":"12/03","round":"143회차","sport":"농구","nos":["7190"],"desc":"LA 클리퍼스-미네소타 팀버울브스(U/O 216.5 오버)","odds":"@1.71","stake":20000,"profit":14200,"win":true},{"date":"12/03","round":"143회차","sport":"농구","nos":["7182"],"desc":"피닉스 선즈-새크라멘토 킹스(U/O 223.5 언더)","odds":"@1.73","stake":10000,"profit":7300,"win":true},{"date":"12/02","round":"142회차","sport":"농구","nos":["6994","7006"],"desc":"2폴 · 필라 76s U228.5 + 휴스턴 U217.5","odds":"@3.00","stake":15000,"profit":-15000,"win":false},{"date":"12/01","round":"142회차","sport":"농구","nos":["6914","6922"],"desc":"2폴 · 휴스턴 U223.5 + 밀워키 O226.5","odds":"@3.06","stake":10000,"profit":21000,"win":true},{"date":"11/30","round":"142회차","sport":"농구","nos":["6846"],"desc":"새크라멘토–미네소타 · 언더 220.5","odds":"@1.77","stake":10000,"profit":7700,"win":true}],"preseason":{"label":"11월 프리시즌 테스트","period":"11/22~11/29","n":19,"w":9,"l":10,"win_rate":47.4,"roi":-13.8,"stake":71500,"ret":61630,"profit":-9870},"equity":[{"i":1,"date":"11/30","profit":7700,"cum":7700},{"i":2,"date":"12/01","profit":21000,"cum":28700},{"i":3,"date":"12/02","profit":-15000,"cum":13700},{"i":4,"date":"12/03","profit":7300,"cum":21000},{"i":5,"date":"12/03","profit":14200,"cum":35200},{"i":6,"date":"12/05","profit":13500,"cum":48700},{"i":7,"date":"12/05","profit":3950,"cum":52650},{"i":8,"date":"12/05","profit":23000,"cum":75650},{"i":9,"date":"12/05","profit":2250,"cum":77900},{"i":10,"date":"12/06","profit":-3000,"cum":74900},{"i":11,"date":"12/06","profit":-10000,"cum":64900},{"i":12,"date":"12/06","profit":-5000,"cum":59900},{"i":13,"date":"12/06","profit":-5000,"cum":54900},{"i":14,"date":"12/06","profit":2250,"cum":57150},{"i":15,"date":"12/06","profit":10250,"cum":67400},{"i":16,"date":"12/06","profit":-5000,"cum":62400},{"i":17,"date":"12/06","profit":6600,"cum":69000},{"i":18,"date":"12/07","profit":3700,"cum":72700},{"i":19,"date":"12/08","profit":7200,"cum":79900},{"i":20,"date":"12/08","profit":-5000,"cum":74900},{"i":21,"date":"12/08","profit":7300,"cum":82200},{"i":22,"date":"12/09","profit":7300,"cum":89500},{"i":23,"date":"12/09","profit":-3000,"cum":86500},{"i":24,"date":"12/10","profit":-10000,"cum":76500},{"i":25,"date":"12/10","profit":-3000,"cum":73500},{"i":26,"date":"12/10","profit":-5000,"cum":68500},{"i":27,"date":"12/10","profit":-3000,"cum":65500},{"i":28,"date":"12/11","profit":11250,"cum":76750},{"i":29,"date":"12/11","profit":7800,"cum":84550},{"i":30,"date":"12/11","profit":10300,"cum":94850},{"i":31,"date":"12/11","profit":-5000,"cum":89850}],"sport":[{"name":"농구","n":14,"w":11,"l":3,"win_rate":78.6,"roi":54.4,"stake":136000,"ret":210000,"profit":74000},{"name":"축구","n":14,"w":6,"l":8,"win_rate":42.9,"roi":32.8,"stake":82000,"ret":108900,"profit":26900},{"name":"배구","n":3,"w":1,"l":2,"win_rate":33.3,"roi":-55.2,"stake":20000,"ret":8950,"profit":-11050}],"folder":[{"name":"단폴","n":27,"w":17,"l":10,"win_rate":63.0,"roi":44.8,"stake":205000,"ret":296850,"profit":91850},{"name":"다폴","n":4,"w":1,"l":3,"win_rate":25.0,"roi":-6.1,"stake":33000,"ret":31000,"profit":-2000}],"highlights":[{"date":"12/11","sport":"농구","kind":"단폴","nos":["8492"],"desc":"마이애미 히트-클리블랜드 캐벌리어스(NBA U/O 236.5 언더)","odds":"@1.75","profit":11250,"win":true},{"date":"12/11","sport":"농구","kind":"단폴","nos":["8499"],"desc":"피닉스 선즈-오클라호마시티 썬더(NBA 핸디캡 H +2.5 패)","odds":"@1.78","profit":7800,"win":true},{"date":"12/11","sport":"축구","kind":"단폴","nos":["8542"],"desc":"퍼스 글로리-멜버른 시티(호주 A리그 U/O 2.5 언더)","odds":"@2.03","profit":10300,"win":true}],"radar":{"markets":426,"checked":"23:01","state":"정상 가동","pipeline":[{"title":"전 경기 배당 수집","desc":"발매 마켓 전수 확인","state":"완료"},{"title":"라인 변동 추적","desc":"시장 반응과 변동 폭 점검","state":"진행"},{"title":"출전 정보 반영","desc":"부상·결장 소식 갱신","state":"진행"},{"title":"교차 검증","desc":"종목별 데이터 및 배당 흐름 대조","state":"진행"},{"title":"기준 점검","desc":"과거 경기 데이터 기반 기준 점검","state":"완료"},{"title":"확정 결과 정산","desc":"지난 경기 결과 자동 대조","state":"완료"}],"coverage":["농구","축구","배구"]},"lounge":{"message":["12월 12일 기준, 12월 실전 31전 18승 13패 · 순수익 +89,850원 (ROI +37.8%)이에요.","최근 정산은 12/11 147회차 '흥국생명 핑크스파이더스-한국도로공사 하이패스(KOVO 여자 U/O 180.5 언더)' @1.85 — 미적중, 순수익 −5,000원이에요.","지금은 정산 대기 티켓이 없어요. 다음 구매도 검증 기준을 통과한 자리에서만 집행합니다.","매일 성적과 다음 계획을 정리해 올리고, 이 오피스는 자동으로 최신 상태로 갱신돼요."],"rules":["검증 기준을 통과한 자리만 집행","한 번에 몰아넣지 않고 나눠서 집행","배당 흐름과 출전 정보를 함께 확인","리스크가 높은 조합이나 변수는 보류","과거 데이터로 주기적인 기준 점검","모든 구매와 정산은 장부에 그대로 기록","수익률이 높은 자리를 우선하되 손실 한도는 지킨다","판단이 갈리는 자리는 결장·상성 확인 후에만 집행","표본이 충분히 쌓인 유형만 신뢰하고, 초고배당은 관찰 위주로","조합은 검증된 유형으로만 구성하고, 지나치게 높은 배당은 조합에서 제외"]},"admin_enc":{"v":1,"alg":"AES-256-GCM","kdf":"PBKDF2-SHA256","iter":200000,"salt":"c29uZ3lpLW9mZmljZS12MQ==","iv":"yUfEya/gStphzetE","ct":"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","bytes":15467,"lib":"cryptography"}}/*FALLBACK_END*/</script>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ════════════════ 0. 설정 ════════════════ */
+  var CFG = {
+    /* SHA-256 해시만 둔다(평문 코드는 소스에 쓰지 않는다) */
+    ADMIN_HASH: "cc34be7b2216525a56a834dab931e54cc423f893be82943287bdc99e871c9e3d",
+    GUEST_HASH: "540e9f27b34745a6b22af3c134a35e51bf5ec3e4b5ccda67839c8ac53e3ea2fa",
+    K_AUTH: "songyi.office.auth",
+    K_MODE: "songyi.office.mode",
+    K_KEY:  "songyi.office.adminkey"
+  };
+  var TABS = [
+    { id:"home",   ico:"🏠", label:"홈",     sub:"12월 실전 운용 현황" },
+    { id:"radar",  ico:"📡", label:"레이더", sub:"실시간 레이더 & 분석" },
+    { id:"settle", ico:"🧾", label:"정산실", sub:"12월 실전 정산" },
+    { id:"office", ico:"🏢", label:"3D 오피스", sub:"목표 · 오늘의 한마디" }
+  ];
+
+  var PUB = null, ADM = null, SRC = "";
+  var S = { tab:"home", mode:null, preview:false, filter:"dec" };
+
+  var $ = function(s,r){ return (r||document).querySelector(s); };
+  var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+  /* ════════════════ 1. 포맷 ════════════════ */
+  function num(v){ return Number(v||0).toLocaleString("ko-KR"); }
+  function fix(n,d){ return (Math.round(Number(n||0)*Math.pow(10,d))/Math.pow(10,d)).toFixed(d); }
+  function wonStr(v){                           /* +57,150원 */
+    var n = Math.round(Number(v||0));
+    if(!n) return "0원";
+    return (n>0?"+":"−") + num(Math.abs(n)) + "원";
+  }
+  function wonAxis(v){                          /* 그래프 축: −9,870원 (부호는 음수만) */
+    var n = Math.round(Number(v||0));
+    return (n<0?"−":"+") + num(Math.abs(n)) + "원";
+  }
+  function pct(v, signed){ var n = Number(v||0); return (n>0 && signed ? "+" : (n<0 ? "−" : "")) + fix(Math.abs(n),1) + "%"; }
+  function cls(v){ return Number(v) > 0 ? "pos" : (Number(v) < 0 ? "neg" : "mut"); }
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function kstDay(iso){
+    var d = new Date(iso); if(isNaN(d)) return "";
+    var parts = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(d);
+    var o = {};
+    parts.forEach(function(p){ o[p.type] = p.value; });
+    return o.month + "/" + o.day + " " + o.hour + ":" + o.minute;
+  }
+  function countdown(iso){
+    var t = new Date(iso).getTime() - Date.now();
+    if(isNaN(t)) return "";
+    if(t <= 0) return "곧 시작";
+    var m = Math.round(t/60000);
+    if(m < 60) return m + "분 후";
+    var h = Math.floor(m/60), r = m%60;
+    if(h < 24) return h + "시간" + (r ? " " + r + "분" : "") + " 후";
+    return Math.floor(h/24) + "일 후";
+  }
+  function daysSince(iso){
+    if(!iso) return 1;
+    var st = new Date(iso + "T00:00:00+09:00").getTime();
+    if(isNaN(st)) return 1;
+    var off = 9*3600*1000, now = new Date(Date.now()+off);
+    var today = Date.parse(now.toISOString().slice(0,10) + "T00:00:00+09:00");
+    return Math.max(1, Math.round((today - st)/86400000) + 1);
+  }
+
+  /* ════════════════ 2. 모드 ════════════════ */
+  function isAdmin(){ return S.mode === "admin" && !S.preview && !!ADM; }
+  function D(){ return isAdmin() ? ADM : PUB; }
+  /* 손익 표기는 본인·게스트 모두 원화(2026-12-06 개편) — 잔여 예치금만 본인 전용 */
+  function money(wonVal){ return wonStr(wonVal != null ? wonVal : 0); }
+
+  /* ════════════════ 3. 암호 ════════════════ */
+  function hex(buf){
+    var b = new Uint8Array(buf), out = "";
+    for(var i=0;i<b.length;i++){ out += (b[i]<16?"0":"") + b[i].toString(16); }
+    return out;
+  }
+  function b64d(s){
+    var bin = atob(s.replace(/-/g,"+").replace(/_/g,"/")), out = new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function b64e(u8){
+    var s = "";
+    for(var i=0;i<u8.length;i++) s += String.fromCharCode(u8[i]);
+    return btoa(s);
+  }
+  function sha256Hex(text){
+    var subtle = window.crypto && window.crypto.subtle;
+    if(subtle){
+      try{ return subtle.digest("SHA-256", new TextEncoder().encode(text)).then(hex); }catch(e){}
+    }
+    try{ return Promise.resolve(sha256Fallback(text)); }catch(e){ return Promise.reject(e); }
+  }
+  /* crypto.subtle 이 없는 환경(파일로 바로 열기 등)용 최소 SHA-256 */
+  function sha256Fallback(str){
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+             0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+             0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+             0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+             0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+             0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+             0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+             0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var s = unescape(encodeURIComponent(String(str))), bytes = [], i;
+    for(i=0;i<s.length;i++){ bytes.push(s.charCodeAt(i)); }
+    var bits = bytes.length * 8;
+    bytes.push(0x80);
+    while(bytes.length % 64 !== 56){ bytes.push(0); }
+    for(i=7;i>=0;i--){ bytes.push(i>=4 ? (i===7 ? Math.floor(bits/4294967296) : 0) : (bits >>> (i*8)) & 255); }
+    function rotr(x,n){ return (x>>>n) | (x<<(32-n)); }
+    for(var off=0; off<bytes.length; off+=64){
+      var w = new Array(64);
+      for(i=0;i<16;i++){ w[i] = (bytes[off+i*4]<<24)|(bytes[off+i*4+1]<<16)|(bytes[off+i*4+2]<<8)|bytes[off+i*4+3]; }
+      for(i=16;i<64;i++){
+        var x = w[i-15], y = w[i-2];
+        var s0 = rotr(x,7)^rotr(x,18)^(x>>>3), s1 = rotr(y,17)^rotr(y,19)^(y>>>10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+      }
+      var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for(i=0;i<64;i++){
+        var S1 = rotr(e,6)^rotr(e,11)^rotr(e,25), ch = (e&f)^(~e&g);
+        var t1 = (h + S1 + ch + K[i] + w[i]) | 0;
+        var S0 = rotr(a,2)^rotr(a,13)^rotr(a,22), mj = (a&b)^(a&c)^(b&c);
+        var t2 = (S0 + mj) | 0;
+        h=g; g=f; f=e; e=(d+t1)|0; d=c; c=b; b=a; a=(t1+t2)|0;
+      }
+      H[0]=(H[0]+a)|0; H[1]=(H[1]+b)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+      H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+    }
+    var out = "";
+    for(i=0;i<8;i++){ out += ("00000000" + (H[i]>>>0).toString(16)).slice(-8); }
+    return out;
+  }
+  /* 비밀번호 → PBKDF2-SHA256 키(원문 32바이트) */
+  function deriveKey(pw, enc){
+    var subtle = window.crypto && window.crypto.subtle;
+    if(!subtle) return Promise.reject(new Error("no-webcrypto"));
+    return subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"])
+      .then(function(km){
+        return subtle.deriveBits({ name:"PBKDF2", salt:b64d(enc.salt), iterations:enc.iter, hash:"SHA-256" }, km, 256);
+      })
+      .then(function(bits){ return new Uint8Array(bits); });
+  }
+  /* 키(원문) → 본인용 암호문 복호화 */
+  function decryptAdmin(rawKey){
+    var enc = PUB && PUB.admin_enc, subtle = window.crypto && window.crypto.subtle;
+    if(!enc || !subtle) return Promise.resolve(false);
+    return subtle.importKey("raw", rawKey, { name:"AES-GCM" }, false, ["decrypt"])
+      .then(function(key){
+        return subtle.decrypt({ name:"AES-GCM", iv:b64d(enc.iv) }, key, b64d(enc.ct));
+      })
+      .then(function(buf){
+        ADM = JSON.parse(new TextDecoder("utf-8").decode(buf));
+        return !!(ADM && ADM.balance != null);
+      })
+      .catch(function(){ ADM = null; return false; });
+  }
+
+  /* ════════════════ 4. 잠금 화면 ════════════════ */
+  var lockForm = $("#lockForm"), lockInput = $("#lockInput"), lockMsg = $("#lockMsg"), lockBtn = $("#lockBtn");
+
+  function lockError(t){
+    lockMsg.textContent = t || "";
+    lockInput.classList.remove("bad"); void lockInput.offsetWidth;
+    if(t) lockInput.classList.add("bad");
+  }
+  function showLock(){
+    document.documentElement.classList.add("locked");
+    S.mode = null; S.preview = false; ADM = null;
+    lockBtn.disabled = false; lockBtn.textContent = "입장";
+    lockInput.value = ""; lockError("");
+    setTimeout(function(){ try{ lockInput.focus({preventScroll:true}); }catch(e){} }, 60);
+  }
+  function enter(mode){
+    S.mode = mode; S.preview = false;
+    document.documentElement.classList.remove("locked");
+    paintMode();
+    render();
+    window.scrollTo(0,0);
+  }
+  function paintMode(){
+    var b = $("#modeBadge");
+    if(S.mode === "admin"){
+      b.className = "mode " + (S.preview ? "preview" : "admin");
+      b.textContent = S.preview ? "미리보기" : "관리자";
+    } else {
+      b.className = "mode";
+      b.textContent = "게스트";
+    }
+    $("#prevBtn").classList.toggle("hide", S.mode !== "admin");
+    $("#prevBtn").textContent = S.preview ? "🔎" : "👁";
+    $("#pvBar").classList.toggle("hide", !(S.mode === "admin" && S.preview));
+  }
+
+  lockForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var pw = (lockInput.value || "").trim();
+    if(!pw){ lockError("코드를 입력해 주세요."); return; }
+    if(!PUB){ lockError("데이터를 준비하고 있어요. 잠시 후 다시 시도해 주세요."); return; }
+    lockBtn.disabled = true; lockBtn.textContent = "확인 중…"; lockError("");
+    sha256Hex(pw).then(function(h){
+      if(h === CFG.ADMIN_HASH){
+        if(!PUB.admin_enc) throw new Error("no-admin-data");
+        return deriveKey(pw, PUB.admin_enc).then(function(raw){
+          return decryptAdmin(raw).then(function(ok){
+            if(!ok) throw new Error("decrypt-failed");
+            lsSet(CFG.K_AUTH, h); lsSet(CFG.K_MODE, "admin"); lsSet(CFG.K_KEY, b64e(raw));
+            lockBtn.disabled = false; lockBtn.textContent = "입장";
+            enter("admin");
+          });
+        });
+      }
+      if(h === CFG.GUEST_HASH){
+        lsSet(CFG.K_AUTH, h); lsSet(CFG.K_MODE, "guest");
+        lockBtn.disabled = false; lockBtn.textContent = "입장";
+        return enter("guest");
+      }
+      lockBtn.disabled = false; lockBtn.textContent = "입장";
+      lockError("코드가 맞지 않아요. 다시 확인해 주세요.");
+    }).catch(function(err){
+      lockBtn.disabled = false; lockBtn.textContent = "입장";
+      if(err && err.message === "decrypt-failed"){
+        lockError("본인용 데이터를 열지 못했어요. 다시 시도해 주세요.");
+      } else if(err && err.message === "no-webcrypto"){
+        lockError("이 브라우저에서는 본인 모드를 열 수 없어요. 다른 브라우저로 열어 주세요.");
+      } else {
+        lockError("확인 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.");
+      }
+    });
+  });
+  lockInput.addEventListener("input", function(){ if(lockMsg.textContent) lockError(""); });
+
+  $("#lockNow").addEventListener("click", function(){
+    lsDel(CFG.K_AUTH); lsDel(CFG.K_MODE); lsDel(CFG.K_KEY);
+    showLock();
+    $("#view").innerHTML = "";
+  });
+  $("#prevBtn").addEventListener("click", function(){
+    if(S.mode !== "admin") return;
+    S.preview = !S.preview;
+    paintMode(); render(); window.scrollTo({ top:0, behavior:"smooth" });
+  });
+  $("#pvOff").addEventListener("click", function(){
+    S.preview = false; paintMode(); render(); window.scrollTo({ top:0, behavior:"smooth" });
+  });
+
+  /* ════════════════ 5. 조각 ════════════════ */
+  function kpiGrid(list){
+    return '<div class="kpis">' + list.map(function(k){
+      return '<div class="kpi"><b class="num ' + (k.cls||"") + '">' + k.v +
+        (k.em ? '<em>' + esc(k.em) + '</em>' : '') + '</b><span>' + esc(k.label) + '</span></div>';
+    }).join("") + '</div>';
+  }
+  function cardHead(title, right){
+    return '<div class="cardHead"><h3>' + esc(title) + '</h3>' + (right ? '<span>' + esc(right) + '</span>' : '') + '</div>';
+  }
+  function stepRow(step){
+    var st = step.state || "";
+    var dot = /가동|진행|정상|완료/.test(st) ? (st === "진행" ? "run" : "on") : "";
+    var sc = st === "진행" ? "run" : (/가동|정상|완료/.test(st) ? "on" : "");
+    return '<div class="step"><span class="sdot ' + dot + '"></span><div><p class="stT">' + esc(step.title) + '</p>' +
+      '<p class="stD">' + esc(step.desc||"") + '</p></div><span class="stS ' + sc + '">' + esc(st||"—") + '</span></div>';
+  }
+  function noTag(nos){
+    var a = (nos || []).filter(Boolean);
+    if(!a.length) return "";
+    return '<span class="mno">' + a.map(function(n){ return '#' + esc(n); }).join("·") + '</span>';
+  }
+  /* 구매 픽 표시 조각 — 다폴은 다리별로 줄을 나눠 한 글자도 잘리지 않게 한다 */
+  function pickLegs(desc){
+    return String(desc == null ? "" : desc).split(/\s*×\s*/).filter(function(s){ return s.trim(); });
+  }
+  function pickParts(nos, desc){
+    var a = (nos || []).filter(Boolean);
+    var legs = pickLegs(desc);
+    if(legs.length > 1){
+      return { head:'<span class="wkind">' + legs.length + '폴</span>',
+        body:'<div class="wLegs">' + legs.map(function(leg, i){
+          return '<div class="wLeg">' + (a[i] ? '<span class="mno">#' + esc(a[i]) + '</span>' : '') +
+            '<span class="wlt">' + esc(leg) + '</span></div>';
+        }).join("") + '</div>' };
+    }
+    return { head: noTag(a), body:'<p class="wDesc">' + esc(desc || '') + '</p>' };
+  }
+  function pickItem(it, extra){
+    var p = pickParts(it.nos, it.desc);
+    return '<div class="wItem"><div class="wTop">' + p.head +
+      '<span class="wo">' + esc(it.odds || '') + (extra || '') + '</span>' +
+      '<span class="wu">' + num(it.stake) + '원</span></div>' + p.body + '</div>';
+  }
+  function historyRow(h){
+    var w = h.win === true || (h.win == null && Number(h.profit) > 0);
+    var p = pickParts(h.nos, h.desc || h.kind || "");
+    var meta = [h.round, h.sport, h.odds].filter(Boolean).join(" · ");
+    return '<div class="hrow"><div class="hhead">' + p.head +
+      '<span class="badge ' + (w?"hit":"miss") + '">' + (w?"적중":"미적중") + '</span>' +
+      '<span class="hval ' + cls(h.profit) + '">' + money(h.profit) +
+        (h.stake ? '<small>' + num(h.stake) + '원 투입</small>' : '') + '</span></div>' +
+      p.body + '<p class="hmeta">' + esc(meta) + '</p></div>';
+  }
+
+  /* ════════════════ 6. 홈 ════════════════ */
+  function renderHome(){
+    var d = D(), s = d.season || {}, g = d.goal || {}, r = d.radar || {};
+    var days = daysSince(d.meta && d.meta.season_start);
+    var bigVal = Number(s.profit || 0);
+    var big = wonStr(bigVal);
+    var pctv = Math.max(0, Math.min(100, Number(g.pct||0)));
+    var targetLbl = "목표 100만 원";
+
+    var hero = '<section class="card hero">' +
+      '<div class="heroTop"><span class="pill">12월 실전</span>' +
+        '<span class="cap">11/30 시작 · ' + days + '일째</span></div>' +
+      '<p class="heroLbl">누적 순손익</p>' +
+      '<p class="heroNum num ' + cls(bigVal) + '">' + big + '</p>' +
+      '<p class="heroSub">' + (s.n||0) + '전 ' + (s.w||0) + '승 ' + (s.l||0) + '패' +
+        '<i>·</i>승률 ' + fix(s.win_rate,0) + '%<i>·</i>ROI ' + pct(s.roi,true) + '</p>' +
+      '<div class="meter"><i style="width:' + pctv + '%"></i></div>' +
+      '<div class="meterRow"><span>' + esc(targetLbl) + ' 달성률</span><b>' + fix(pctv,1) + '%</b></div>' +
+      '</section>';
+
+    var kpis = kpiGrid([
+      { label:"12월 승률", v:fix(s.win_rate,0) + '%', em:(s.n||0) + "전" },
+      { label:"누적 ROI", v:pct(s.roi,true), cls:cls(s.roi) },
+      { label:"12월 전적", v:(s.w||0) + "승 " + (s.l||0) + "패", em:(s.n||0) + "전" },
+      isAdmin()
+        ? { label:"잔여 예치금", v:num(d.balance) + '원' }
+        : { label:"실시간 가동 상태", v:esc(r.state || "정상 가동"), cls:"pos" }
+    ]);
+
+    var wait = "";
+    if(d.pending && d.pending.n){
+      wait = '<section class="card wait block"><div class="waitHead"><span class="dot"></span><h3>진행·대기 중</h3>' +
+        '<span class="n">' + d.pending.n + '건 · ' + num(d.pending.stake) + '원</span></div>' +
+        '<div class="waitList">' + (d.pending.items||[]).map(function(it){
+          return pickItem(it);
+        }).join("") + '</div></section>';
+    }
+
+    var chart = '<section class="card block">' + cardHead("누적 수익 곡선", (d.equity||[]).length + "건 정산") +
+      (chartSvg(d.equity || [])) + '</section>';
+
+    var sports = (d.sport||[]).length ? '<section class="card block">' + cardHead("종목별 성과", "12월 실전") +
+      d.sport.map(function(x){
+        var v = Number(x.profit || 0);
+        return '<div class="sport"><div class="sportTop"><b>' + esc(x.name) + '</b>' +
+          '<span>' + x.n + '전 ' + x.w + '승 ' + x.l + '패</span>' +
+          '<em class="num ' + cls(x.roi) + '">' + pct(x.roi,true) + '</em></div>' +
+          '<div class="bar"><i class="' + (Number(x.roi)<0 ? "neg":"") + '" style="width:' + Math.max(2,Math.min(100,Number(x.win_rate)||0)) + '%"></i></div>' +
+          '<div class="sportSub"><span>적중률 ' + fix(x.win_rate,0) + '%</span>' +
+          '<span class="sv num ' + cls(v) + '">' + wonStr(v) + '</span></div></div>';
+      }).join("") + '</section>' : "";
+
+    return '<div class="fade">' + hero + kpis + wait + chart + sports + '</div>';
+  }
+
+  /* ════════════════ 7. 차트 ════════════════ */
+  function chartSvg(eq){
+    if(!eq.length) return '<div class="empty">정산이 쌓이면 수익 곡선이 그려집니다</div>';
+    var W = 340, H = 168, L = 6, R = 6, T = 14, B = 24;
+    var iw = W-L-R, ih = H-T-B;
+    var vals = eq.map(function(p){ return Number(p.cum)||0; }).concat([0]);
+    var hi = Math.max.apply(null, vals), lo = Math.min.apply(null, vals);
+    var pad = Math.max(500, (hi-lo)*0.28);
+    hi += pad; lo -= pad;
+    function px(i){ return eq.length < 2 ? L + iw/2 : L + iw*i/(eq.length-1); }
+    function py(v){ return T + ih*((hi-v)/(hi-lo)); }
+    var zy = py(0);
+    var pts = eq.map(function(p,i){ return [px(i), py(Number(p.cum)||0)]; });
+    var last = eq[eq.length-1];
+    var up = Number(last.cum) >= 0;
+    var col = up ? "#10B981" : "#F43F5E";
+    var line = pts.map(function(p,i){ return (i?"L":"M") + p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+    var area = "M" + pts[0][0].toFixed(1) + "," + zy.toFixed(1) + " " +
+      pts.map(function(p){ return "L" + p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ") +
+      " L" + pts[pts.length-1][0].toFixed(1) + "," + zy.toFixed(1) + " Z";
+    var dots = eq.map(function(p,i){
+      var v = Number(p.profit)||0;
+      return '<circle class="dot" data-i="' + i + '" data-x="' + pts[i][0].toFixed(1) + '" data-y="' + pts[i][1].toFixed(1) + '" ' +
+        'cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="3.2" fill="' + (v>=0?"#10B981":"#F43F5E") + '" ' +
+        'stroke="#0B1120" stroke-width="1.6"/>';
+    }).join("");
+    var gridY = [hi, (hi+lo)/2, lo].map(function(v){
+      var y = py(v).toFixed(1);
+      return '<line x1="' + L + '" y1="' + y + '" x2="' + (W-R) + '" y2="' + y + '" stroke="rgba(148,163,184,.12)" stroke-dasharray="2 4"/>';
+    }).join("");
+    var lbl = '<text x="' + pts[0][0].toFixed(1) + '" y="' + (H-6) + '" font-size="9" font-weight="700" fill="#64748B" text-anchor="start">' + esc(eq[0].date) + '</text>' +
+      '<text x="' + pts[pts.length-1][0].toFixed(1) + '" y="' + (H-6) + '" font-size="9" font-weight="700" fill="#64748B" text-anchor="end">' + esc(last.date) + '</text>' +
+      '<text x="' + (W-R) + '" y="' + (py(hi)+10).toFixed(1) + '" font-size="8.5" font-weight="700" fill="#475569" text-anchor="end">' + wonAxis(hi) + '</text>' +
+      '<text x="' + (W-R) + '" y="' + (py(lo)-4).toFixed(1) + '" font-size="8.5" font-weight="700" fill="#475569" text-anchor="end">' + wonAxis(lo) + '</text>';
+    return '<div class="chartBox" id="eqBox">' +
+      '<div class="tip" id="eqTip"></div>' +
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="12월 누적 손익 추이">' +
+        '<defs><linearGradient id="eqg" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="' + col + '" stop-opacity=".30"/>' +
+          '<stop offset="100%" stop-color="' + col + '" stop-opacity="0"/>' +
+        '</linearGradient></defs>' + gridY +
+        '<line x1="' + L + '" y1="' + zy.toFixed(1) + '" x2="' + (W-R) + '" y2="' + zy.toFixed(1) + '" stroke="rgba(148,163,184,.35)" stroke-dasharray="3 3"/>' +
+        '<path d="' + area + '" fill="url(#eqg)"/>' +
+        '<path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+        dots + lbl +
+      '</svg>' +
+      '<div class="meterRow" style="margin-top:6px"><span>현재 누적</span>' +
+        '<b class="num ' + cls(last.cum) + '">' + money(last.cum) + '</b></div>' +
+      '</div>';
+  }
+  function wireChart(){
+    var box = $("#eqBox"); if(!box) return;
+    var svg = box.querySelector("svg"), tip = $("#eqTip");
+    var dots = $$(".dot", box), eq = (D().equity || []);
+    if(!svg || !tip || !dots.length) return;
+    function show(i){
+      var p = eq[i]; if(!p) return;
+      var d = dots[i];
+      var rect = svg.getBoundingClientRect();
+      var x = (+d.dataset.x)/340*rect.width, y = (+d.dataset.y)/168*rect.height;
+      tip.innerHTML = '<b>#' + (p.i||i+1) + ' · ' + esc(p.date) + '</b>' +
+        '<i>건별</i>' + wonStr(p.profit) +
+        '<br><i>누적</i>' + wonStr(p.cum);
+      tip.style.left = Math.min(Math.max(x, 78), rect.width-78) + 'px';
+      tip.style.top = Math.max(34, y-4) + 'px';
+      tip.classList.add("on");
+      dots.forEach(function(z,j){ z.classList.toggle("sel", j===i); });
+    }
+    function hide(){ tip.classList.remove("on"); dots.forEach(function(z){ z.classList.remove("sel"); }); }
+    function nearest(clientX){
+      var rect = svg.getBoundingClientRect();
+      var t = (clientX - rect.left)/rect.width*340, best = 0, bd = 1e9;
+      dots.forEach(function(d,i){
+        var dx = Math.abs((+d.dataset.x) - t);
+        if(dx < bd){ bd = dx; best = i; }
+      });
+      return best;
+    }
+    svg.addEventListener("pointerdown", function(e){ show(nearest(e.clientX)); });
+    svg.addEventListener("pointermove", function(e){
+      if(e.pointerType && e.pointerType !== "mouse") return;
+      show(nearest(e.clientX));
+    });
+    svg.addEventListener("pointerleave", hide);
+  }
+
+  /* ════════════════ 8. 레이더 & 분석 ════════════════ */
+  function renderRadar(){
+    var d = D(), r = d.radar || {};
+    var kpis = kpiGrid([
+      { label:"감시 마켓", v:num(r.markets) + '개' },
+      { label:"일일점검", v:esc(r.checked || "—"), em:"KST" },
+      { label:"가동 상태", v:esc(r.state || "정상 가동"), cls:"pos" },
+      { label:"분석 파이프라인", v:(r.pipeline||[]).length + '단계' }
+    ]);
+
+    var pipe = '<section class="card block">' + cardHead("AI 분석 파이프라인", "실시간") +
+      (r.pipeline||[]).map(stepRow).join("") + '</section>';
+
+    var schedHtml;
+    if(isAdmin() && (r.schedule||[]).length){
+      schedHtml = '<section class="card block">' + cardHead("가동 타임라인", "KST · 자동 실행") +
+        r.schedule.map(function(x){
+          var past = new Date(x.next).getTime() <= Date.now();
+          return '<div class="step"><span class="sdot ' + (past?"on":"run") + '"></span>' +
+            '<div><p class="stT">' + esc(x.icon) + ' ' + esc(x.name) + '</p><p class="stD">' + esc(x.cycle) + '</p></div>' +
+            '<div class="time" data-sch="' + esc(x.next) + '"><b>' + (past ? "곧 시작" : kstDay(x.next)) + '</b>' +
+            '<small>' + (past ? "" : countdown(x.next)) + '</small></div></div>';
+        }).join("") + '</section>';
+    } else {
+      schedHtml = '<section class="card block">' + cardHead("가동 상태", "요약") +
+        [["상시 시장 감시", "발매 중인 전 경기의 배당 흐름을 계속 확인", "가동 중"],
+         ["정기 자동 점검", "라인 변동과 출전 정보를 주기적으로 갱신", "정상"],
+         ["결과 자동 정산", "경기 종료 후 결과를 대조해 장부에 반영", "정상"]]
+        .map(function(x){ return stepRow({ title:x[0], desc:x[1], state:x[2] }); }).join("") + '</section>';
+    }
+
+    var bandBlock = "";
+    if(isAdmin() && (r.ev_bands||[]).length){
+      bandBlock = '<section class="card block">' + cardHead("구간별 실측 성적", "채점 " + num((r.ev_bands_meta||{}).n||0) + "건 · " + ((r.ev_bands_meta||{}).rounds||"") + "회차") +
+        r.ev_bands.map(function(b){
+          if(!b.n) return '<div class="row"><div class="rowMain"><p class="rowT">' + esc(b.band) + '</p><p class="rowM">표본 없음</p></div><div class="rowV mut">—</div></div>';
+          var roi = (b.roi==null) ? '—' : pct(b.roi,true);
+          return '<div class="row"><div class="rowMain"><p class="rowT">' + esc(b.band) + ' · ' + b.n + '건</p>' +
+            '<p class="rowM">적중 ' + fix(b.hit_rate,1) + '%' + (b.avg_odds ? ' · 평균배당 ' + fix(b.avg_odds,2) : '') + '</p></div>' +
+            '<div class="rowV num ' + cls(b.roi||0) + '">' + roi + '</div></div>';
+        }).join("") + '</section>';
+    }
+
+    var hi = '<section class="card block">' + cardHead("최근 확정 내역", "정산 완료") +
+      ((d.highlights||[]).length ? d.highlights.map(historyRow).join("") : '<div class="empty">아직 확정된 기록이 없어요</div>') + '</section>';
+
+    var cov = (r.coverage||[]).length ? '<section class="card block">' + cardHead("분석 커버리지", (r.coverage||[]).length + "종목") +
+      r.coverage.map(function(c){
+        return '<div class="step"><span class="sdot on"></span><div><p class="stT">' + esc(c) + '</p></div><span class="stS on">정상</span></div>';
+      }).join("") + '</section>' : "";
+
+    return '<div class="fade">' + kpis + pipe + schedHtml + bandBlock + hi + cov + '</div>';
+  }
+
+  /* ════════════════ 9. 정산실 ════════════════ */
+  function renderSettle(){
+    var d = D(), s = d.season || {}, pre = d.preseason || {};
+    var filter = S.filter;
+    var list = (d.history || []);
+
+    var chips = '<div class="chips">' +
+      [["dec","12월 실전"],["nov","11월 프리시즌"],["all","전체"]].map(function(c){
+        return '<button class="fchip" type="button" data-f="' + c[0] + '" aria-pressed="' + (filter===c[0]?"true":"false") + '">' + c[1] + '</button>';
+      }).join("") + '</div>';
+
+    var kpis = kpiGrid([
+      { label:"12월 전적", v:(s.w||0) + "승 " + (s.l||0) + "패", em:(s.n||0) + "전" },
+      { label:"적중률", v:fix(s.win_rate,0) + '%' },
+      { label:"누적 ROI", v:pct(s.roi,true), cls:cls(s.roi) },
+      isAdmin() ? { label:"잔여 예치금", v:num(d.balance) + '원' } : { label:"누적 순손익", v:wonStr(s.profit), cls:cls(s.profit) }
+    ]);
+
+    var wait = "";
+    if(d.pending && d.pending.n){
+      wait = '<section class="card wait block"><div class="waitHead"><span class="dot"></span><h3>진행·대기 중</h3>' +
+        '<span class="n">' + d.pending.n + '건</span></div><div class="waitList">' +
+        (d.pending.items||[]).map(function(it){
+          return pickItem(it, (isAdmin() && it.exp ? ' → ' + num(it.exp) + '원' : ''));
+        }).join("") + '</div></section>';
+    }
+
+    var decBlock = "";
+    if(filter !== "nov"){
+      decBlock = '<section class="card block">' + cardHead("12월 정산 내역", list.length + "건 · ROI " + pct(s.roi,true)) +
+        (list.length ? list.map(historyRow).join("") : '<div class="empty">12월 정산 내역이 아직 없어요</div>') + '</section>';
+    }
+
+    var novBlock = "";
+    if(filter !== "dec" && pre.n){
+      novBlock = '<section class="card block">' + cardHead(pre.label || "11월 프리시즌", pre.period || "") +
+        '<div class="goalNum" style="margin:0 0 10px"><b class="num ' + cls(pre.profit) + '">' + wonStr(pre.profit) + '</b>' +
+        '<span>' + (pre.n||0) + '전 ' + (pre.w||0) + '승 ' + (pre.l||0) + '패 · ROI ' + pct(pre.roi,true) + '</span></div>' +
+        '<p class="rowM" style="margin-top:0">11월은 실험·연습 기간이라 12월 성적에는 넣지 않았어요. 개별 내역은 보관하지 않고 요약만 남깁니다.</p>' +
+        '</section>';
+    }
+
+    return '<div class="fade">' + chips + kpis + wait + decBlock + novBlock + '</div>';
+  }
+
+  /* ════════════════ 10. 3D 오피스 ════════════════ */
+  function renderOffice(){
+    var d = D(), g = d.goal || {};
+    var pctv = Math.max(0, Math.min(100, Number(g.pct||0)));
+    var goalBig = wonStr(g.current != null ? g.current : 0);
+    var goalTarget = num(g.target || 1000000) + '원';
+
+    var map = '<section class="card mapcard">' +
+      '<div class="mapwrap"><span class="maptag">3D OFFICE · LIVE</span>' +
+      '<picture><source srcset="office.webp" type="image/webp">' +
+      '<img class="mapimg" src="office.png" alt="송이 프로토 본부 3D 오피스" width="1254" height="1254" decoding="async"></picture>' +
+      '<button class="pin" type="button" data-go="radar" style="--x:24%;--y:34%"><span class="pd"></span>레이더실</button>' +
+      '<button class="pin" type="button" data-go="home" style="--x:53%;--y:39%"><span class="pd"></span>지휘실</button>' +
+      '<button class="pin" type="button" data-go="radar" style="--x:27%;--y:58%"><span class="pd"></span>데이터 분석실</button>' +
+      '<button class="pin" type="button" data-go="settle" style="--x:46%;--y:72%"><span class="pd"></span>정산실</button>' +
+      '<button class="pin" type="button" data-go="office" style="--x:79%;--y:71%"><span class="pd"></span>휴게실</button>' +
+      '</div><p class="mapnote">핀을 누르면 그 공간으로 이동해요</p></section>';
+
+    var goal = '<section class="card block">' + cardHead("12월 목표 · 순수익 100만 원", "원금 제외") +
+      '<div class="goalNum"><b class="num ' + cls(g.pct) + '">' + goalBig + '</b><span>/ ' + goalTarget + '</span></div>' +
+      '<div class="meter"><i style="width:' + pctv + '%"></i></div>' +
+      '<div class="meterRow"><span>달성률</span><b>' + fix(pctv,1) + '%</b></div>' +
+      '</section>';
+
+    var m = d.lounge || {};
+    var msg = '<section class="msg card block"><h3>☕ 송이의 한마디</h3>' +
+      (m.message||[]).map(function(t){ return '<p>' + esc(t) + '</p>'; }).join("") +
+      '<p class="sign">— 송이</p></section>';
+
+    var rules = (m.rules||[]).length ? '<section class="card block">' + cardHead("운용 원칙", (m.rules||[]).length + "개") +
+      m.rules.map(function(r,i){ return '<div class="rule"><i>' + (i+1) + '</i><span>' + esc(r) + '</span></div>'; }).join("") + '</section>' : "";
+
+    return '<div class="fade">' + map + goal + msg + rules + '</div>';
+  }
+
+  /* ════════════════ 11. 렌더 ════════════════ */
+  var RENDER = { home:renderHome, radar:renderRadar, settle:renderSettle, office:renderOffice };
+
+  function buildNav(){
+    var tabs = $("#tabs"), dock = $("#dock");
+    tabs.innerHTML = TABS.map(function(t){
+      return '<button class="tab" role="tab" type="button" data-tab="' + t.id + '" aria-selected="false">' +
+        '<span class="ico">' + t.ico + '</span>' + t.label + '</button>';
+    }).join("");
+    dock.innerHTML = TABS.map(function(t){
+      return '<button role="tab" type="button" data-tab="' + t.id + '" aria-selected="false">' +
+        '<span class="di">' + t.ico + '</span>' + t.label + '</button>';
+    }).join("");
+    function onNav(e){
+      var b = e.target.closest ? e.target.closest("[data-tab]") : null;
+      if(!b) return;
+      S.tab = b.dataset.tab; render();
+      window.scrollTo({ top:0, behavior:"smooth" });
+    }
+    tabs.addEventListener("click", onNav);
+    dock.addEventListener("click", onNav);
+  }
+
+  function render(){
+    if(!PUB){ $("#view").innerHTML = '<div class="empty">데이터를 불러오는 중이에요…</div>'; return; }
+    var d = D();
+    var meta = (isAdmin() ? ADM : PUB).meta || {};
+    $$("[data-tab]").forEach(function(b){
+      var on = b.dataset.tab === S.tab;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    var t = TABS.filter(function(x){ return x.id === S.tab; })[0] || TABS[0];
+    $("#brandSub").textContent = t.sub;
+    $("#roundChip").textContent = meta.round || "—";
+    $("#updChip").textContent = "최근 업데이트 " + (meta.generated_label || "—");
+    $("#view").innerHTML = (RENDER[S.tab] || renderHome)(d);
+    wireChart();
+    $("#srcLine").textContent = "데이터: " + (SRC || "—") + " · " + (meta.generated_label || "") + " 갱신";
+  }
+
+  /* 탭으로 이동 */
+  document.addEventListener("click", function(e){
+    var p = e.target.closest ? e.target.closest("[data-go]") : null;
+    if(!p) return;
+    S.tab = p.dataset.go; render();
+    window.scrollTo({ top:0, behavior:"smooth" });
+  });
+  /* 정산실 필터 */
+  document.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-f]") : null;
+    if(!b) return;
+    S.filter = b.dataset.f === "dec" ? "dec" : (b.dataset.f === "nov" ? "nov" : "all");
+    render();
+  });
+
+  /* 스케줄 카운트다운 갱신 */
+  setInterval(function(){
+    $$("[data-sch]").forEach(function(el){
+      var iso = el.getAttribute("data-sch"); if(!iso) return;
+      var past = new Date(iso).getTime() <= Date.now();
+      var b = el.querySelector("b"), s = el.querySelector("small");
+      if(b) b.textContent = past ? "곧 시작" : kstDay(iso);
+      if(s) s.textContent = past ? "" : countdown(iso);
+    });
+  }, 30000);
+
+  /* ════════════════ 12. 부팅 ════════════════ */
+  function fallbackData(){
+    try{
+      var raw = ($("#fallbackData").textContent || "")
+        .replace(/^\/\*FALLBACK_START\*\//, "").replace(/\/\*FALLBACK_END\*\/$/, "").trim();
+      var j = JSON.parse(raw);
+      return (j && j.meta) ? j : null;
+    }catch(e){ return null; }
+  }
+  function loadData(){
+    return fetch("data.json", { cache:"no-store" })
+      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(j){ if(!j || !j.meta) throw new Error("형식 오류"); PUB = j; SRC = "data.json"; })
+      .catch(function(){ PUB = fallbackData(); SRC = PUB ? "내장 데이터" : ""; });
+  }
+
+  function boot(){
+    buildNav();
+    loadData().then(function(){
+      if(PUB){
+        $("#roundChip").textContent = (PUB.meta||{}).round || "—";
+        $("#updChip").textContent = "최근 업데이트 " + ((PUB.meta||{}).generated_label || "—");
+      }
+      var auth = ls(CFG.K_AUTH), mode = ls(CFG.K_MODE);
+      if(mode === "admin" && auth === CFG.ADMIN_HASH){
+        var k = ls(CFG.K_KEY);
+        if(k){
+          return decryptAdmin(b64d(k)).then(function(ok){
+            if(ok){ enter("admin"); return; }
+            showLock();
+          });
+        }
+      }
+      if(auth === CFG.GUEST_HASH && mode === "guest"){ enter("guest"); return; }
+      showLock();
+    }).catch(function(){ showLock(); });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

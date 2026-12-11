@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.bak_*
+office_admin_password.txt
+*_secret*
+build_data.py
