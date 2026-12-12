@@ -17,5 +17,6 @@
   b.style.width = w+'px'; b.style.height = h+'px';
   f.style.width = w+'px'; f.style.height = h+'px';
   if(q.get('pad')) document.body.classList.add('pad');
+  f.src = 'index.html' + (q.get('cb') ? '?cb=' + q.get('cb') : '');
 </script>
 </body></html>
