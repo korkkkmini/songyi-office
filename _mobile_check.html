@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mobile check</title>
+<style>
+  html,body{margin:0;background:#222;font-family:sans-serif}
+  #box{width:390px;height:844px;margin:0;overflow:hidden;background:#0B1120}
+  #f{width:390px;height:844px;border:0;display:block}
+  body.pad #box{margin:10px}
+</style></head>
+<body>
+<div id="box"><iframe id="f" src="index.html" title="mobile"></iframe></div>
+<script>
+  var q = new URLSearchParams(location.search);
+  var w = +(q.get('w')||390), h = +(q.get('h')||844);
+  var b = document.getElementById('box'), f = document.getElementById('f');
+  b.style.width = w+'px'; b.style.height = h+'px';
+  f.style.width = w+'px'; f.style.height = h+'px';
+  if(q.get('pad')) document.body.classList.add('pad');
+</script>
+</body></html>
